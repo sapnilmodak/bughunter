@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="cleartext">@bool/really</bool>
+    <bool name="really">true</bool>
+    <bool name="never">false</bool>
+</resources>

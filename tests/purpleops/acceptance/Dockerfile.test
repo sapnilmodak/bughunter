@@ -1,0 +1,7 @@
+FROM bughuinter-api:latest
+USER 0
+RUN pip check > /tmp/before.txt 2>&1 ; true
+RUN pip install --disable-pip-version-check "pyparsing<3.2" "pysigma==0.11.23" "pysigma-backend-opensearch==1.0.3" "yara-python==4.5.4"
+RUN apt-get update && apt-get install -y --no-install-recommends suricata && rm -rf /var/lib/apt/lists/*
+RUN pip check > /tmp/after.txt 2>&1 ; diff /tmp/before.txt /tmp/after.txt ; pip list 2>/dev/null | grep -i -E "sigma|yara|pyparsing" ; suricata -V
+RUN chmod a+rX -R /etc/suricata

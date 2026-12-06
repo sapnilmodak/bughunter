@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#
+# Anaveshak local pre-push hook (earliest feedback, 100% private to the dev).
+# Runs the scan BEFORE anything reaches the git server. If the gate fails,
+# the push is aborted on the developer's own machine.
+#
+# Install:
+#   cp docs/ci-templates/pre-push .git/hooks/pre-push
+#   chmod +x .git/hooks/pre-push
+#   cp docs/ci-templates/anaveshak-scan.sh .git/hooks/anaveshak-scan.sh   # or keep in repo
+#
+# Configure once (e.g. in ~/.bashrc, never commit the password):
+#   export ANAVESHAK_API_URL=https://anaveshak.internal
+#   export ANAVESHAK_USER=you
+#   export ANAVESHAK_PASS=yourpass
+#   export ANAVESHAK_WORKSPACE_ID=your-team-workspace-id
+#   export ANAVESHAK_FAIL_ON=blocked     # or: review / never
+#
+# Skip once (emergency):  ANAVESHAK_SKIP=1 git push
+set -euo pipefail
+
+[ "${ANAVESHAK_SKIP:-0}" = "1" ] && { echo "Anaveshak: skipped (ANAVESHAK_SKIP=1)"; exit 0; }
+[ -z "${ANAVESHAK_API_URL:-}" ] && { echo "Anaveshak: ANAVESHAK_API_URL not set, skipping"; exit 0; }
+
+ROOT="$(git rev-parse --show-toplevel)"
+SCRIPT="$ROOT/docs/ci-templates/anaveshak-scan.sh"
+[ -f "$SCRIPT" ] || SCRIPT="$(dirname "$0")/anaveshak-scan.sh"
+[ -f "$SCRIPT" ] || { echo "Anaveshak: scan script not found, skipping"; exit 0; }
+
+echo "Anaveshak: scanning before push..."
+cd "$ROOT"
+if bash "$SCRIPT"; then
+  exit 0
+else
+  echo ""
+  echo "Anaveshak gate failed. Fix the findings above, or push with ANAVESHAK_SKIP=1 to override."
+  exit 1
+fi

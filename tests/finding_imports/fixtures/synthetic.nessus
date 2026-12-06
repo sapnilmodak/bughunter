@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<!-- SYNTHETIC hand-written fixture, not real tool output -->
+<NessusClientData_v2>
+  <Policy><policyName>Example</policyName></Policy>
+  <Report name="example" xmlns:cm="http://www.nessus.org/cm">
+    <ReportHost name="host1.example.test">
+      <HostProperties><tag name="host-ip">192.0.2.10</tag></HostProperties>
+      <ReportItem port="443" svc_name="www" protocol="tcp" severity="3" pluginID="100001" pluginName="Example TLS Weakness" pluginFamily="General">
+        <synopsis>The service is weak.</synopsis>
+        <description>A longer description.</description>
+        <solution>Upgrade the service.</solution>
+        <risk_factor>High</risk_factor>
+        <cve>CVE-2020-0001</cve>
+        <cve>CVE-2020-0002</cve>
+        <cwe>327</cwe>
+        <xref>CWE:295</xref>
+        <cvss_base_score>5.0</cvss_base_score>
+        <cvss_vector>CVSS2#AV:N/AC:L/Au:N/C:P/I:N/A:N</cvss_vector>
+        <cvss3_base_score>7.5</cvss3_base_score>
+        <cvss3_vector>CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</cvss3_vector>
+        <plugin_output>HTTP/1.1 200 OK
+Set-Cookie: session=SESSIONVALUE123
+Server: example</plugin_output>
+      </ReportItem>
+      <ReportItem port="0" svc_name="general" protocol="tcp" severity="0" pluginID="100002" pluginName="Example Host Information">
+        <description>Informational.</description>
+        <solution>n/a</solution>
+      </ReportItem>
+      <ReportItem port="0" protocol="tcp" pluginID="100003" pluginName="Example Without Severity">
+        <description>No severity given.</description>
+      </ReportItem>
+      <ReportItem port="0" protocol="tcp" severity="3" pluginID="21156" pluginName="Compliance Checks">
+        <cm:compliance-check-name>1.1 Password policy</cm:compliance-check-name>
+        <cm:compliance-result>FAILED</cm:compliance-result>
+        <cm:compliance-solution>Set a policy.</cm:compliance-solution>
+        <cm:compliance-actual-value>0</cm:compliance-actual-value>
+      </ReportItem>
+      <ReportItem port="0" protocol="tcp" severity="1" pluginID="21156" pluginName="Compliance Checks">
+        <cm:compliance-check-name>1.2 Passing check</cm:compliance-check-name>
+        <cm:compliance-result>PASSED</cm:compliance-result>
+      </ReportItem>
+    </ReportHost>
+  </Report>
+</NessusClientData_v2>

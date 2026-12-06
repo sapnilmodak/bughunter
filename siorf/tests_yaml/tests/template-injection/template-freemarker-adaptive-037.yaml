@@ -1,0 +1,109 @@
+test:
+  id: "template-freemarker-adaptive-037"
+  name: "Intelligent FreeMarker SSTI - Adaptive - 037"
+  description: "Adaptive FreeMarker SSTI detection with intelligent payload generation, unlimited mutation depth, real-time context inference, and no hardcoded values."
+  version: "2.0"
+  family: "template-injection"
+  subtype: "freemarker-ssti"
+  priority: "P0"
+  resource_cost: "high"
+  safe_mode: true
+  tags: ["template", "freemarker_ssti", "adaptive", "learning"]
+
+target:
+  endpoint: "*"
+  method: ["GET", "POST", "PUT", "PATCH"]
+  parameters: ["*"]
+  content_types: ["application/json", "application/x-www-form-urlencoded", "*"]
+  auth_required: "auto"
+
+payload:
+  generator: "template-injection"
+  context: "auto"
+  adaptive_context_inference: true
+  encoding: "adaptive"
+  mutation:
+    enabled: true
+    strategy: "intelligent"
+    max_iterations: "dynamic"
+    depth: "unlimited"
+    diversity: "high"
+
+  waf_bypass:
+    enabled: true
+    auto_detect: true
+    adaptive: true
+    techniques: "all"
+    randomization: true
+  framework_detection:
+    enabled: true
+    auto_adapt: true
+  
+
+detection:
+  mode: "multi-metric-intelligent"
+  metrics:
+    - "reflection"
+    - "signature"
+    - "structural-diff"
+    - "template_execution"
+  thresholds:
+    mode: "adaptive"
+    initial: 0.7
+    min_confidence: 0.7
+    learning: true
+    metric_weights:
+            reflection: 0.3
+      signature: 0.35
+      structural_diff: 0.2
+      template_execution: 0.15
+  baseline:
+    samples: "dynamic"
+    collection: "intelligent"
+    variance_analysis: true
+  multi_metric:
+    required: 2
+    combination: "intelligent"
+  
+
+exploitation:
+  enabled: true
+  validation:
+    mode: "comprehensive"
+    template_execution: true
+    framework_detection: "auto"
+    dom_execution_sandbox: true
+  poc:
+    generate: true
+    verify: true
+    formats: ["curl", "python", "http", "javascript"]
+    depth: "unlimited"
+    include_dom_snapshot: true
+    
+  
+
+learning:
+  enabled: true
+  pattern_recognition: true
+  cross_application: true
+  adaptive_thresholds: true
+  payload_scoring: "ml-lite"
+  success_pattern_replication: true
+  
+
+fuzzing:
+  strategy: "intelligent"
+  depth: "unlimited"
+  coverage: "maximize"
+  adaptive: true
+  branching_logic: true
+    grammar_based: true
+  coverage_guided: true
+
+
+reporting:
+  severity: "auto"
+  category: "injection"
+  confidence: "calculated"
+  impact_analysis: true
+  include_attack_flow: true

@@ -1,0 +1,33 @@
+# Add after your Anaveshak scan jobs. Set SSDLC_WORKSPACE_ID (the release workspace on the Secure SDLC page) and
+# ANAVESHAK_WORKSPACE_ID (the team workspace that owns it, from the Workspaces page) as protected CI variables, and
+# either ANAVESHAK_API_KEY (preferred: a "siorf_" key granted ssdlc:read, owned by a member of that team workspace)
+# or ANAVESHAK_USER / ANAVESHAK_PASS (a service account with the same access) as secrets.
+# This gate fails the pipeline until all mandatory controls have evidence and no critical/high finding remains open.
+name: Anaveshak SSDLC Release Gate
+on:
+  workflow_dispatch:
+  workflow_call:   # call this from your release workflow after the scan jobs; it fails the run unless decision == approved
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify release decision
+        env:
+          ANAVESHAK_API_URL: ${{ secrets.ANAVESHAK_API_URL }}
+          ANAVESHAK_API_KEY: ${{ secrets.ANAVESHAK_API_KEY }}
+          ANAVESHAK_USER: ${{ secrets.ANAVESHAK_USER }}
+          ANAVESHAK_PASS: ${{ secrets.ANAVESHAK_PASS }}
+          SSDLC_WORKSPACE_ID: ${{ vars.SSDLC_WORKSPACE_ID }}
+          ANAVESHAK_WORKSPACE_ID: ${{ vars.ANAVESHAK_WORKSPACE_ID }}
+        run: |
+          [ -n "$ANAVESHAK_WORKSPACE_ID" ] || { echo "ERROR: ANAVESHAK_WORKSPACE_ID is not set"; exit 2; }
+          TOKEN="$ANAVESHAK_API_KEY"
+          if [ -z "$TOKEN" ]; then
+            TOKEN=$(jq -n '{username: env.ANAVESHAK_USER, password: env.ANAVESHAK_PASS}' \
+              | curl -sS --fail-with-body -H 'Content-Type: application/json' -d @- "$ANAVESHAK_API_URL/api/v1/auth/login" \
+              | jq -r '.access_token // empty')
+          fi
+          [ -n "$TOKEN" ] || { echo "ERROR: authentication failed (check ANAVESHAK_API_KEY or ANAVESHAK_USER / ANAVESHAK_PASS)"; exit 2; }
+          echo "::add-mask::$TOKEN"
+          curl --fail-with-body -H "Authorization: Bearer $TOKEN" -H "X-Workspace-Id: $ANAVESHAK_WORKSPACE_ID" "$ANAVESHAK_API_URL/api/v1/ssdlc/$SSDLC_WORKSPACE_ID/release-gate" -o gate.json
+          python -c "import json; d=json.load(open('gate.json')); print(d); raise SystemExit(d['decision'] != 'approved')"

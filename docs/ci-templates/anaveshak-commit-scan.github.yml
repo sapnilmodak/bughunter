@@ -1,0 +1,50 @@
+# Anaveshak per-commit scan for GitHub Actions (developer-private, NO PR comment).
+# Save as: .github/workflows/anaveshak-commit-scan.yml
+#
+# Add these repo secrets (Settings > Secrets and variables > Actions):
+#   ANAVESHAK_API_URL, ANAVESHAK_USER, ANAVESHAK_PASS
+# Add this repo variable: ANAVESHAK_WORKSPACE_ID (team workspace of the audits)
+# Optional repo variable: ANAVESHAK_FAIL_ON = blocked (default) | review | never
+#
+# Findings reach ONLY the developer: the Actions run log (visible to the pusher),
+# the uploaded artifacts, and the repo Security > Code scanning tab (via SARIF).
+# No step posts a PR comment, so nothing appears on the pull request.
+
+name: Anaveshak Commit Scan
+on:
+  push:            # per-commit on any branch; PR events are intentionally omitted
+
+permissions:
+  contents: read
+  security-events: write   # only to upload SARIF to the Security tab
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update -y && sudo apt-get install -y jq zip >/dev/null
+
+      - name: Run Anaveshak scan
+        env:
+          ANAVESHAK_API_URL: ${{ secrets.ANAVESHAK_API_URL }}
+          ANAVESHAK_USER: ${{ secrets.ANAVESHAK_USER }}
+          ANAVESHAK_PASS: ${{ secrets.ANAVESHAK_PASS }}
+          ANAVESHAK_WORKSPACE_ID: ${{ vars.ANAVESHAK_WORKSPACE_ID }}
+          ANAVESHAK_FAIL_ON: ${{ vars.ANAVESHAK_FAIL_ON || 'blocked' }}
+        run: bash docs/ci-templates/anaveshak-scan.sh
+
+      - name: Upload report artifacts (developer download)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anaveshak-report
+          path: anaveshak-report/
+
+      - name: Upload SARIF to Security tab (private to repo members)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: anaveshak-report/anaveshak.sarif

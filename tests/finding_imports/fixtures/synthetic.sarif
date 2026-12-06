@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "properties": {"note": "SYNTHETIC hand-written fixture, not real tool output"},
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ExampleAnalyzer",
+          "rules": [
+            {
+              "id": "py/sql-injection",
+              "shortDescription": {"text": "SQL query built from user input"},
+              "fullDescription": {"text": "Building SQL from user input allows injection."},
+              "help": {"text": "Use parameterised queries."},
+              "properties": {"security-severity": "8.8", "tags": ["security", "external/cwe/cwe-089"]}
+            },
+            {
+              "id": "style/no-level",
+              "messageStrings": {"default": {"text": "Value {0} is not checked."}}
+            },
+            {
+              "id": "generic/hardcoded-secret",
+              "defaultConfiguration": {"level": "error"},
+              "properties": {"tags": ["secret"]}
+            }
+          ]
+        }
+      },
+      "artifacts": [{"location": {"uri": "src/indexed%20file.py"}}],
+      "results": [
+        {
+          "ruleId": "py/sql-injection",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {"text": "Query depends on a request parameter."},
+          "locations": [{"physicalLocation": {
+            "artifactLocation": {"uri": "app/db.py"},
+            "region": {"startLine": 42, "startColumn": 5, "snippet": {"text": "cursor.execute(q % name)"}}
+          }}]
+        },
+        {
+          "ruleId": "style/no-level",
+          "message": {"id": "default", "arguments": ["user_id"]},
+          "locations": [{"physicalLocation": {"artifactLocation": {"index": 0}}}]
+        },
+        {
+          "ruleId": "generic/hardcoded-secret",
+          "message": {"text": "Hardcoded secret found.\nMatch: FAKEsecretVALUE1234567890"},
+          "locations": [{"physicalLocation": {
+            "artifactLocation": {"uri": "config.py"},
+            "region": {"startLine": 3, "snippet": {"text": "FAKEsecretVALUE1234567890"}}
+          }}]
+        },
+        {"ruleId": "py/sql-injection", "kind": "pass", "message": {"text": "ok"}},
+        {"ruleId": "py/sql-injection", "suppressions": [{"kind": "inSource"}], "message": {"text": "muted"}},
+        {"ruleId": "py/sql-injection", "message": {"text": "no location"}},
+        "not-an-object"
+      ]
+    }
+  ]
+}

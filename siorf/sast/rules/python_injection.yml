@@ -1,0 +1,28 @@
+rules:
+  - id: siorf.python.eval-usage
+    patterns:
+      - pattern: eval(...)
+    message: "Use of eval() enables arbitrary code execution if attacker-controlled input reaches it."
+    severity: ERROR
+    languages: [python]
+    metadata:
+      severity: high
+      category: injection
+  - id: siorf.python.os-system
+    patterns:
+      - pattern: os.system(...)
+    message: "os.system() invokes a shell; prefer subprocess with shell=False and an argument list."
+    severity: ERROR
+    languages: [python]
+    metadata:
+      severity: high
+      category: injection
+  - id: siorf.python.subprocess-shell-true
+    patterns:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+    message: "subprocess called with shell=True enables command injection if arguments are tainted."
+    severity: ERROR
+    languages: [python]
+    metadata:
+      severity: high
+      category: injection

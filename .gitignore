@@ -1,0 +1,110 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node / frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.npm/
+frontend/*.tsbuildinfo
+
+# Flutter/mobile generated files
+mobile/.dart_tool/
+mobile/.flutter-plugins-dependencies
+mobile/android/local.properties
+mobile/android/app/src/main/java/
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/flutter_export_environment.sh
+mobile/ios/Flutter/ephemeral/
+mobile/ios/Runner/GeneratedPluginRegistrant.*
+
+# Logs and local runtime artifacts
+logs/
+*.log
+test_results*.txt
+tmp_*.py
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+backups/
+/storage/
+
+# Optional external lab checkout; do not commit or deploy payload trees
+red_team/
+
+# Build / coverage artifacts
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+dist/
+build/
+.phase4-benchmark-runs/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+bug-hunter-key.pem
+deploy.zip
+deploy-sync.zip
+deploy-codex.zip
+full-release.zip
+frontend/.verify-command-center.tmp.js
+scratch_git_repo.zip
+# Stray empty scratch file, not part of the platform
+/scan_firstpost.py
+
+# Word/Office temp lock files
+~$*.doc
+~$*.docx
+
+# Internal, non-client material (sales/pitch/pricing) — never ship in handover
+internal/
+
+*.md
+*.doc
+*.docx
+*.html
+*.htm
+*.pdf
+!README.md
+# Linked from README.md, so it has to ship with the repository.
+!/docs/enterprise-deployment-runbook.md
+!/docs/scan-queue.md
+!/docs/sandbox-runners.md
+!/docs/saml-admin-setup.md
+!/docs/benchmarks/sast-accuracy.md
+!/docs/phase4/PHASE_4B_READINESS.md
+!/docs/phase4/PHASE_4B_ARCHITECTURE.md
+!/docs/phase4/PHASE_4B_API_REFERENCE.md
+!/docs/phase4/PHASE_4B_SECURITY_TESTS.md
+!/docs/phase4/PHASE_4B_COMPLETION_REPORT.md
+!/docs/phase4/PHASE_4C_READINESS.md
+!/docs/phase5/PHASE_*.md
+!/docs/phase6/PHASE_*.md
+!/docs/INTELLIGENCE_COMPLETION_REPORT.md
+!/docs/INTELLIGENCE_E2E_TEST_RESULTS.md
+!/docs/INTELLIGENCE_FEED_API.md
+!/docs/SECURITY_ARTIFACT_LIBRARY.md
+
+frontend/test-results/
+# siorf/secrets is a Python package (secret *resolver* source, imported by
+# scanner_modules). Track its source; ignore anything else dropped in there.
+siorf/secrets/*
+!siorf/secrets/*.py
+

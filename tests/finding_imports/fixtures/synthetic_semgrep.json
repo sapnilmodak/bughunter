@@ -1,0 +1,37 @@
+{
+  "version": "1.50.0",
+  "note": "SYNTHETIC hand-written fixture, not real tool output",
+  "errors": [{"message": "parse error"}],
+  "paths": {"scanned": ["app.py"]},
+  "results": [
+    {
+      "check_id": "python.lang.security.dangerous-eval",
+      "path": "app.py",
+      "start": {"line": 10, "col": 3},
+      "end": {"line": 11, "col": 8},
+      "extra": {
+        "message": "Avoid eval.",
+        "severity": "ERROR",
+        "lines": "eval(user_input)",
+        "metadata": {"cwe": ["CWE-95: Eval Injection"], "references": ["https://example.test/eval"]}
+      }
+    },
+    {
+      "check_id": "generic.secrets.detected-api-key",
+      "path": "config.py",
+      "start": {"line": 2, "col": 1},
+      "end": {"line": 2, "col": 40},
+      "extra": {
+        "message": "Found key FAKEsecretVALUE1234567890 in source.",
+        "severity": "WARNING",
+        "lines": "API_KEY = 'FAKEsecretVALUE1234567890'",
+        "fix": "API_KEY = 'FAKEsecretVALUE1234567890'",
+        "metavars": {"$KEY": {"abstract_content": "FAKEsecretVALUE1234567890"}},
+        "metadata": {"cwe": "CWE-798: Use of Hard-coded Credentials"}
+      }
+    },
+    {"check_id": "rules.no-severity", "path": "b.py", "extra": {"message": "No severity.", "lines": "requires login"}},
+    {"check_id": "rules.ignored", "path": "c.py", "extra": {"is_ignored": true}},
+    {"unexpected": true}
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "name": "phase4-live-lab-suite",
+  "version": "2026.07",
+  "compose_project": "anaveshak-phase4-benchmarks",
+  "services": [
+    {
+      "name": "juice-shop",
+      "health_url": "http://localhost:13000"
+    },
+    {
+      "name": "dvwa",
+      "health_url": "http://localhost:13001"
+    },
+    {
+      "name": "webgoat",
+      "health_url": "http://localhost:13002/WebGoat"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "juice-shop-sensitive-file-live",
+      "benchmark_target": "OWASP Juice Shop",
+      "target": "http://localhost:13000/ftp/acquisitions.md",
+      "expected": [
+        {
+          "vulnerability": "sensitive_file_exposure",
+          "endpoint": "/ftp/acquisitions.md",
+          "severity": "medium"
+        }
+      ],
+      "probe": {
+        "type": "sensitive_file_exposure",
+        "vulnerability": "sensitive_file_exposure",
+        "success_markers": ["Planned Acquisitions", "confidential"],
+        "severity": "medium"
+      }
+    },
+    {
+      "case_id": "dvwa-sqli-live",
+      "benchmark_target": "DVWA",
+      "target": "http://localhost:13001/vulnerabilities/sqli/?Submit=Submit",
+      "expected": [
+        {
+          "vulnerability": "sql_injection",
+          "endpoint": "/vulnerabilities/sqli/",
+          "parameter": "id",
+          "severity": "high"
+        }
+      ],
+      "setup": [
+        {
+          "type": "dvwa_setup_login_low",
+          "base_url": "http://localhost:13001"
+        }
+      ],
+      "probe": {
+        "type": "sql_error",
+        "vulnerability": "sql_injection",
+        "parameter": "id",
+        "baseline_value": "1",
+        "payload": "1'",
+        "success_markers": ["you have an error in your sql"],
+        "severity": "high"
+      }
+    },
+    {
+      "case_id": "webgoat-sql-lesson-live",
+      "benchmark_target": "WebGoat",
+      "target": "http://localhost:13002/WebGoat/SqlInjection/attack2",
+      "expected": [
+        {
+          "vulnerability": "sql_injection",
+          "endpoint": "/WebGoat/SqlInjection/attack2",
+          "parameter": "query",
+          "severity": "high"
+        }
+      ],
+      "setup": [
+        {
+          "type": "webgoat_register",
+          "base_url": "http://localhost:13002/WebGoat"
+        }
+      ],
+      "probe": {
+        "type": "sql_lesson_execution",
+        "method": "POST",
+        "vulnerability": "sql_injection",
+        "parameter": "query",
+        "baseline_value": "SELECT * FROM employees",
+        "payload": "SELECT department FROM employees WHERE userid = 96134",
+        "success_markers": ["You have succeeded", "Marketing"],
+        "severity": "high"
+      }
+    }
+  ]
+}

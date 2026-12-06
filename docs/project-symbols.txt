@@ -1,0 +1,203 @@
+﻿siorf\container\engine.py:29:class ContainerScanEngine:
+siorf\core\limitless_engine.py:14:class LimitlessEngine:
+frontend\lib\utils\index.ts:7:export function cn(...inputs: ClassValue[]) {
+siorf\cspm\engine.py:33:class CSPMEngine:
+frontend\lib\utils\formatters.ts:24:export function formatDate(date: Date | string | number, formatStr: string = 'PPp'): string {
+frontend\lib\utils\formatters.ts:32:export function formatRelativeTime(date: Date | string | number): string {
+frontend\lib\utils\formatters.ts:51:export function renderText(value: unknown, fallback = ''): string {
+frontend\lib\utils\formatters.ts:71:export function formatFileSize(bytes: number): string {
+frontend\lib\utils\formatters.ts:82:export function formatNumber(num: number): string {
+frontend\lib\utils\formatters.ts:89:export function formatPercentage(value: number, decimals: number = 1): string {
+frontend\lib\utils\formatters.ts:96:export function formatDuration(seconds: number): string {
+frontend\lib\utils\formatters.ts:108:export function formatAddress(address: number, prefix: string = '0x'): string {
+frontend\lib\utils\formatters.ts:115:export function truncate(text: string, maxLength: number): string {
+siorf\core\noise_suppression_engine.py:12:class NoiseSuppressionEngine:
+siorf\binary_analysis\engine.py:297:class BinaryAnalysisEngine(AttackEngineBase):
+siorf\core\scope_enforcement_engine.py:17:class ScopeEnforcementEngine:
+siorf\detection\diff_engine.py:34:class DiffEngine:
+frontend\lib\utils\colors.ts:8:export const colors = {
+frontend\lib\utils\colors.ts:39:export const severityColors = {
+frontend\lib\utils\colors.ts:47:export const statusColors = {
+frontend\lib\utils\colors.ts:61:export function getSeverityColor(severity: Severity): string {
+frontend\lib\utils\colors.ts:68:export function getStatusColor(status: Status): string {
+frontend\lib\utils\colors.ts:75:export function getGlassStyle(opacity: number = 0.6): string {
+siorf\code_audit\engine.py:50:class CodeAuditEngine:
+siorf\binary_analysis\dynamic_emulator\memory_manager.py:23:class MemoryManager:
+siorf\core\attack_engine_base.py:21:class AttackEngineBase:
+frontend\lib\utils\codeHighlight.ts:27:export function tokenizeSnippet(snippet: string): CodeToken[] {
+siorf\binary_analysis\symbolic\symbolic_engine.py:29:class SymbolicExecutionEngine:
+siorf\exploit_engine\service.py:16:class ExploitEngineService:
+frontend\lib\utils\cn.ts:7:export function cn(...inputs: ClassValue[]) {
+siorf\intel\feed_manager.py:69:class FeedIntelManager:
+frontend\lib\utils\cfgLayout.ts:7:export function computeCfgNodePositions(
+siorf\recon\engine.py:40:class ReconEngine:
+frontend\lib\utils\animations.ts:5:export const animationDurations = {
+frontend\lib\utils\animations.ts:11:export const easingFunctions = {
+frontend\lib\utils\animations.ts:21:export const staggerDelay = 50; // milliseconds
+frontend\lib\utils\animations.ts:26:export function getStaggerDelay(index: number): number {
+frontend\lib\utils\animations.ts:33:export const fadeIn = {
+frontend\lib\utils\animations.ts:39:export const slideUp = {
+frontend\lib\utils\animations.ts:45:export const slideDown = {
+frontend\lib\utils\animations.ts:51:export const scaleIn = {
+frontend\lib\utils\animations.ts:57:export const neonPulse = {
+siorf\sast\engine.py:42:class SASTEngine:
+siorf\extensions\plugin_manager.py:17:class PluginManager:
+frontend\lib\three\helpers.ts:6:export function createScene(): THREE.Scene {
+frontend\lib\three\helpers.ts:30:export function createCamera(width: number, height: number): THREE.PerspectiveCamera {
+frontend\lib\three\helpers.ts:39:export function createNeonMaterial(color: number = 0x00ffff): THREE.MeshStandardMaterial {
+frontend\lib\three\helpers.ts:52:export function createGlowMesh(
+frontend\lib\store\wsStore.ts:16:export const useWebSocketStore = create<WebSocketStore>((set, get) => ({
+siorf\secrets_scan\engine.py:32:class SecretsScanEngine:
+frontend\lib\store\uiStore.ts:25:export const useUIStore = create<UIStore>()(
+frontend\lib\store\scanStore.ts:43:export const useScanStore = create<ScanStore>((set) => ({
+frontend\lib\store\findingStore.ts:40:export const useFindingStore = create<FindingStore>((set) => ({
+siorf\storage\authorized_targets_repository.py:18:class AuthorizedTargetsRepository:
+frontend\lib\store\authStore.ts:21:export const useAuthStore = create<AuthStore>()(
+siorf\mobile\engine.py:36:class MobileEngine:
+frontend\lib\hooks\useWebSocket.ts:14:export function useWebSocket({
+siorf\storage\exploitdb_repository.py:13:class ExploitDBRepository:
+frontend\lib\hooks\useScans.ts:7:export function useScans() {
+frontend\lib\hooks\useScans.ts:99:export function useScan(id: string) {
+siorf\binary_analysis\fuzzer\mutation_engine.py:34:class MutationEngine:
+frontend\lib\hooks\useFindings.ts:7:export function useFindings() {
+frontend\lib\hooks\useFindings.ts:68:export function useFinding(scanId: string, findingIndex: number) {
+frontend\lib\hooks\useExport.ts:4:export function useExport() {
+frontend\lib\hooks\useComments.ts:4:export function useComments(entityType: string, entityId: string) {
+frontend\lib\hooks\useBinaryAnalysis.ts:5:export function useBinaryAnalyses() {
+frontend\lib\hooks\useBinaryAnalysis.ts:31:export function useBinaryAnalysis(id: string) {
+siorf\storage\migrations\migration_manager.py:49:class MigrationManager:
+siorf\controller\session_manager.py:41:class SessionManager:
+frontend\lib\hooks\useAuth.ts:5:export function useAuth() {
+siorf\controller\resource_manager.py:24:class ResourceManager:
+siorf\controller\orchestrator.py:26:class Orchestrator:
+siorf\yaml_interpreter\rulepack_manager.py:21:class RulePackManager:
+siorf\yaml_interpreter\matchers_engine.py:26:class MatchersEngine:
+frontend\lib\api\analytics.ts:3:export const analyticsApi = {
+frontend\lib\api\activity.ts:15:export const activityApi = {
+siorf\scanner_modules\engine.py:40:class ScannerModuleEngine:
+frontend\lib\api\archive.ts:10:export const archiveApi = {
+frontend\lib\api\auth.ts:24:export const authApi = {
+frontend\lib\api\audits.ts:51:export const auditsApi = {
+frontend\lib\api\asm.ts:72:export const asmApi = {
+frontend\lib\api\benchmarks.ts:84:export const benchmarksApi = {
+frontend\lib\api\api_keys.ts:20:export const apiKeysApi = {
+siorf\sca\engine.py:29:class SCAEngine:
+frontend\lib\api\binary-analysis.ts:38:export const binaryAnalysisApi = {
+frontend\lib\api\backup.ts:10:export const backupApi = {
+frontend\lib\api\client.ts:216:export const apiClient = new ApiClient();
+frontend\lib\api\code-audit.ts:187:export const codeAuditApi = {
+frontend\lib\api\container.ts:132:export const containerApi = {
+frontend\lib\api\continuous-loop.ts:12:export const continuousLoopApi = {
+frontend\lib\api\dashboard.ts:3:export const dashboardApi = {
+siorf\api_fuzzer\fuzz_engine.py:30:class APIFuzzEngine:
+frontend\lib\api\cspm.ts:102:export const cspmApi = {
+frontend\lib\api\exploitdb.ts:15:export const exploitDbApi = {
+frontend\lib\api\exploitdb.ts:30:export const authorizedTargetsApi = {
+frontend\lib\api\exploitdb.ts:44:export const pocApi = {
+frontend\lib\api\exploit-intel.ts:311:export const exploitIntelApi = {
+siorf\api\websocket\connection_manager.py:15:class ConnectionManager:
+frontend\lib\api\charts.ts:3:export const chartsApi = {
+siorf\attack_engine\app_dos_engine.py:18:class AppLayerDoSEngine:
+siorf\attack_engine\content_spoofing_engine.py:19:class ContentSpoofingEngine:
+siorf\attack_engine\component_version_engine.py:17:class ComponentVersionEngine:
+siorf\attack_engine\clickjacking_engine.py:19:class ClickjackingEngine:
+siorf\attack_engine\business_logic_engine.py:23:class BusinessLogicEngine:
+siorf\attack_engine\auth_attack_engine.py:36:class AuthAttackEngine:
+siorf\attack_engine\authenticated_orchestrator.py:13:class AuthenticatedAttackOrchestrator:
+siorf\attack_engine\xss_engine.py:21:class XSSEngine:
+siorf\attack_engine\websocket_engine.py:34:class WebSocketEngine:
+siorf\api\services\user_service.py:17:class UserService:
+siorf\attack_engine\ssl_tls_engine.py:58:class SSLTLSEngine:
+siorf\attack_engine\sqli_engine.py:71:class SQLIEngine:
+siorf\api\services\settings_service.py:17:class SettingsService:
+siorf\attack_engine\security_misconfig_engine.py:22:class SecurityMisconfigEngine:
+siorf\api\services\secrets_service.py:19:class SecretsService:
+siorf\api\services\secrets_service.py:239:async def get_secrets_service() -> SecretsService:
+siorf\api\services\schedule_service.py:17:class ScheduleService:
+siorf\api\services\sca_service.py:18:class SCAService:
+siorf\api\services\sca_service.py:233:async def get_sca_service() -> SCAService:
+siorf\api\services\scan_service.py:24:class ScanService:
+siorf\attack_engine\oob_listener.py:255:class _OOBListenerManager:
+siorf\api\services\scan_diff_service.py:62:class ScanDiffService:
+siorf\api\services\scan_diff_service.py:210:async def get_scan_diff_service() -> ScanDiffService:
+siorf\api\services\cspm_service.py:21:class CSPMService:
+siorf\api\services\cspm_service.py:252:async def get_cspm_service() -> CSPMService:
+frontend\lib\api\feed-intel.ts:23:export const feedIntelApi = {
+siorf\api\services\scan_ai_review_service.py:16:class ScanAIReviewService:
+siorf\api\services\container_service.py:20:class ContainerService:
+siorf\api\services\container_service.py:256:async def get_container_service() -> ContainerService:
+frontend\lib\api\extensions.ts:17:export const extensionsApi = {
+siorf\api\services\scanner_modules_service.py:14:class ScannerModulesService:
+siorf\api\services\scanner_modules_service.py:174:async def get_scanner_modules_service() -> ScannerModulesService:
+siorf\api\services\code_audit_service.py:18:class CodeAuditService:
+siorf\api\services\code_audit_service.py:239:async def get_code_audit_service() -> CodeAuditService:
+frontend\lib\api\export.ts:31:export const exportApi = {
+siorf\api\services\sast_service.py:18:class SASTService:
+siorf\api\services\sast_service.py:235:async def get_sast_service() -> SASTService:
+frontend\lib\api\findings.ts:69:export const findingsApi = {
+siorf\api\services\binary_analysis_service.py:35:class BinaryAnalysisService:
+siorf\api\services\binary_analysis_service.py:1239:async def get_binary_analysis_service() -> BinaryAnalysisService:
+siorf\api\services\retention_service.py:16:class RetentionService:
+frontend\lib\api\files.ts:19:export const filesApi = {
+siorf\api\services\benchmark_service.py:37:class BenchmarkService:
+siorf\api\services\benchmark_service.py:235:async def get_benchmark_service() -> BenchmarkService:
+siorf\api\services\recon_service.py:16:class ReconService:
+siorf\api\services\recon_service.py:186:async def get_recon_service() -> ReconService:
+siorf\api\services\audit_service.py:17:class AuditService:
+siorf\api\services\purple_team_service.py:22:class PurpleTeamService:
+siorf\api\services\purple_team_service.py:622:async def get_purple_team_service() -> PurpleTeamService:
+frontend\lib\api\integrations.ts:26:export const INTEGRATION_TYPES = ['jira', 'slack', 'email', 'teams', 'discord', 'custom'];
+frontend\lib\api\integrations.ts:28:export const integrationsApi = {
+siorf\api\services\audit_anomaly_service.py:28:class AuditAnomalyService:
+siorf\api\services\audit_anomaly_service.py:132:async def get_audit_anomaly_service() -> AuditAnomalyService:
+siorf\api\services\password_service.py:16:class PasswordService:
+siorf\api\services\asm_service.py:46:class ASMService:
+siorf\api\services\asm_service.py:508:async def get_asm_service() -> ASMService:
+frontend\lib\api\mobile.ts:78:export const mobileApi = {
+siorf\api\services\nvd_playbook_service.py:27:class NVDPlaybookService:
+siorf\api\services\archive_service.py:19:class ArchiveService:
+siorf\api\services\notification_service.py:21:class NotificationService:
+siorf\api\services\ai_review_service.py:20:class AIReviewService:
+siorf\api\services\mobile_service.py:19:class MobileService:
+siorf\api\services\mobile_service.py:247:async def get_mobile_service() -> MobileService:
+siorf\api\services\local_llm_service.py:19:class LocalLLMService:
+siorf\api\services\file_service.py:20:class FileService:
+siorf\attack_engine\graphql_engine.py:36:class GraphQLEngine:
+siorf\api\services\exploit_intel_service.py:46:class ExploitIntelService:
+frontend\lib\api\notifications.ts:21:export const notificationsApi = {
+siorf\attack_engine\ddos_bypass_engine.py:18:class DDoSProtectionBypassEngine:
+frontend\lib\api\purple-team.ts:43:export const purpleTeamApi = {
+siorf\attack_engine\csrf_engine.py:18:class CSRFEngine:
+frontend\lib\api\payloads.ts:25:export const payloadsApi = {
+frontend\lib\api\realtime.ts:15:export const realtimeApi = {
+frontend\lib\api\repo-review.ts:110:export const repoReviewApi = {
+frontend\lib\api\recon.ts:142:export const reconApi = {
+frontend\lib\api\retention.ts:19:export const retentionApi = {
+frontend\lib\api\rulepacks.ts:40:export const rulepacksApi = {
+frontend\lib\api\rules.ts:28:export const rulesApi = {
+frontend\lib\api\reports.ts:4:export const reportsApi = {
+frontend\lib\api\runtime.ts:17:export function getBrowserApiOrigin(): string {
+frontend\lib\api\runtime.ts:45:export function getApiBaseUrl(): string {
+frontend\lib\api\runtime.ts:61:export function getWebSocketBaseUrl(): string {
+frontend\lib\api\sca.ts:79:export const scaApi = {
+frontend\lib\api\scanner-modules.ts:126:export const scannerModulesApi = {
+frontend\lib\api\scan-diff.ts:34:export const scanDiffApi = {
+frontend\lib\api\sast.ts:97:export const sastApi = {
+frontend\lib\api\scans.ts:13:export const scansApi = {
+frontend\lib\api\search.ts:3:export const searchApi = {
+frontend\lib\api\sessions.ts:13:export const sessionsApi = {
+frontend\lib\api\schedules.ts:29:export const schedulesApi = {
+frontend\lib\api\secrets.ts:103:export const secretsApi = {
+siorf\adaptive\learning_engine.py:32:class LearningEngine:
+frontend\lib\api\settings.ts:12:export const settingsApi = {
+frontend\lib\api\system.ts:28:export const systemApi = {
+frontend\lib\api\status.ts:28:export const statusApi = {
+frontend\lib\api\templates.ts:25:export const templatesApi = {
+frontend\lib\api\ui.ts:3:export const uiApi = {
+frontend\lib\api\tools.ts:3:export const toolsApi = {
+frontend\lib\api\users.ts:27:export const usersApi = {
+frontend\lib\api\webhooks.ts:29:export const AVAILABLE_EVENTS = [
+frontend\lib\api\webhooks.ts:41:export const webhooksApi = {
+frontend\lib\api\workbench.ts:50:export const workbenchApi = {
+frontend\lib\api\websocket.ts:161:export function getWebSocketUrl(endpoint: string, token: string): string {
+frontend\lib\api\workspaces.ts:27:export const workspacesApi = {

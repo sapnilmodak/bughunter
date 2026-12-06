@@ -1,0 +1,7 @@
+Title,Severity,Target,rule_id,description,remediation,cve,cwe,cvss,location
+SYNTHETIC SQL injection,High,https://csv.example.test/login,R1,"Multi-line
+description",Fix it,cve-2022-1234; CVE-2022-5678,"89, CWE-79",8.1,parameter user
+Open service,,192.0.2.40:3306,,,,,,CVSS:3.1/AV:N/AC:L,
+Odd severity,urgent,src/app.py,,,,,,99,line 3
+,low,missing-title.example.test,,,,,,,
+Missing target,low,,,,,,,,

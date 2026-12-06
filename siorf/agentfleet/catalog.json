@@ -1,0 +1,121 @@
+{
+  "catalog_version": "1.0",
+  "capabilities": [
+    {
+      "capability_id": "agent.self_test", "version": "1.0.0", "name": "Agent self-test", "category": "agent_self_test",
+      "description": "Checks the agent's own identity, key permissions, certificate validity, state directory and clock. Touches nothing outside the agent's own state.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "properties": {}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 16384},
+      "expected_outputs": ["identity_ok", "key_file_private", "certificate_days_remaining", "state_dir_writable", "clock_skew_ok"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "host.os_inventory", "version": "1.0.0", "name": "Operating system inventory", "category": "os_inventory",
+      "description": "Reports operating system name, version, kernel, architecture, hostname and container indicators.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "properties": {}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 32768},
+      "expected_outputs": ["os_name", "os_version", "kernel", "architecture", "hostname", "container"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "host.software_inventory", "version": "1.1.0", "name": "Installed software inventory", "category": "software_inventory",
+      "description": "Lists installed software (name and version): the package database on Linux, machine-wide installed programs from the registry on Windows. Read-only; no package manager is executed.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 500}}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 30, "max_output_bytes": 262144},
+      "expected_outputs": ["package_manager", "packages", "truncated"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "host.config_posture", "version": "1.1.0", "name": "Configuration posture checks", "category": "configuration_posture",
+      "description": "Evaluates a fixed list of configuration checks (Linux: SSH daemon options, /tmp permissions, ASLR, IP forwarding; Windows win_*: Remote Desktop, NLA, UAC, SMB1, IP forwarding). Each check reads one fixed location; no arbitrary path can be requested.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "required": ["checks"],
+                       "properties": {"checks": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "enum": ["ssh_root_login", "ssh_password_auth", "tmp_world_writable", "kernel_aslr", "ip_forwarding", "win_rdp_disabled", "win_rdp_nla", "win_uac_enabled", "win_smb1_disabled", "win_ip_forwarding"]}}}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 32768},
+      "expected_outputs": ["checks"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "agent.certificate_health", "version": "1.0.0", "name": "Certificate health", "category": "certificate_health",
+      "description": "Reports validity window, remaining days, subject and key type of the agent's client certificate and the pinned CA.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "properties": {}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 16384},
+      "expected_outputs": ["not_before", "not_after", "days_remaining", "subject", "key_type", "ca_days_remaining"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "net.reachability", "version": "1.0.0", "name": "Approved network reachability", "category": "network_reachability",
+      "description": "One TCP connect to a host and port that is inside the campaign scope AND on the policy's network allowlist. No data is sent.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "required": ["host", "port"],
+                       "properties": {"host": {"type": "string", "minLength": 1, "maxLength": 253, "x-type": "hostname"}, "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+                                      "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5}}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 15, "max_output_bytes": 8192},
+      "expected_outputs": ["host", "port", "reachable", "latency_ms", "error"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "net.port_scan", "version": "1.0.0", "name": "Approved network port scan", "category": "network_reachability",
+      "description": "TCP connect-only scan of a bounded list of ports on ONE host that is on the policy's network allowlist for every port requested. No data is sent to any port.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "required": ["host", "ports"],
+                       "properties": {"host": {"type": "string", "minLength": 1, "maxLength": 253, "x-type": "hostname"},
+                                      "ports": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 65535}},
+                                      "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 10, "default": 3}}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 60, "max_output_bytes": 16384},
+      "expected_outputs": ["host", "results", "open_count"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "host.service_health", "version": "1.1.0", "name": "Local service health", "category": "service_health",
+      "description": "Checks whether a named process is running or a TCP port is listening on this host, Linux reads /proc; Windows can check a TCP port only (by connecting to this machine, sending nothing). No service manager is executed.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "minProperties": 1, "maxProperties": 1,
+                       "properties": {"process_name": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"}, "tcp_port": {"type": "integer", "minimum": 1, "maximum": 65535}}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 8192},
+      "expected_outputs": ["running", "listening", "matches"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "security.control_check", "version": "1.1.0", "name": "Security control configuration check", "category": "security_control_check",
+      "description": "Reads a fixed set of hardening settings and reports whether they match the recommended value (Linux: ASLR, ptrace scope, reverse-path filter, SYN cookies; Windows win_*: firewall profiles, LSA protection, Secure Boot, Defender real-time protection, script block logging). Read-only.",
+      "platforms": ["linux", "windows", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "required": ["controls"],
+                       "properties": {"controls": {"type": "array", "minItems": 1, "maxItems": 11, "uniqueItems": true, "items": {"type": "string", "enum": ["aslr", "ptrace_scope", "rp_filter", "syn_cookies", "win_firewall_domain", "win_firewall_private", "win_firewall_public", "win_lsa_protection", "win_secure_boot", "win_defender_realtime", "win_script_block_logging"]}}}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 16384},
+      "expected_outputs": ["controls"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "host.process_inventory", "version": "1.0.0", "name": "Process inventory", "category": "process_inventory",
+      "description": "Lists running processes (pid, command name, truncated command line, real uid) by reading /proc on Linux. Read-only; no process is signalled or modified. Not available on Windows without native calls.",
+      "platforms": ["linux", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 500}}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 262144},
+      "expected_outputs": ["processes", "count"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "host.listening_sockets", "version": "1.0.0", "name": "Listening socket inventory", "category": "listening_sockets",
+      "description": "Lists local TCP sockets in the LISTEN state (family, port) by reading /proc/net/tcp and tcp6 on Linux. Read-only; no byte is sent and nothing is connected to. Not available on Windows without native calls.",
+      "platforms": ["linux", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "properties": {}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 65536},
+      "expected_outputs": ["listening", "count"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    },
+    {
+      "capability_id": "host.credential_exposure", "version": "1.0.0", "name": "Credential-store exposure audit", "category": "credential_exposure",
+      "description": "Read-only audit of credential-store files (SSH/cloud/docker/kube) on Linux: presence and permissions only (world/group readable), flagging exposed private keys. NEVER reads key contents. Not available on Windows here.",
+      "platforms": ["linux", "container"],
+      "input_schema": {"type": "object", "additionalProperties": false, "properties": {}},
+      "required_permissions": ["agents:operate"], "limits": {"timeout_seconds": 20, "max_output_bytes": 65536},
+      "expected_outputs": ["stores", "count", "exposed_count"],
+      "audit": {"record_params": true, "record_output_digest": true}
+    }
+  ]
+}

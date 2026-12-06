@@ -1,0 +1,50 @@
+{
+  "workspace": {
+    "name": "Acme Security Pilot",
+    "description": "Client demo workspace for approved scan workflows"
+  },
+  "authorized_targets": [
+    {
+      "target": "https://juice-shop.demo.local",
+      "scope_notes": "Demo-only OWASP Juice Shop instance. Non-production.",
+      "allowed_tests": ["recon", "web-standard", "report-only-poc"],
+      "blocked_tests": ["destructive-dos", "credential-stuffing"]
+    },
+    {
+      "target": "demo-source-archive.zip",
+      "scope_notes": "Synthetic vulnerable source package for SAST/SCA/secrets demo.",
+      "allowed_tests": ["sast", "sca", "secrets", "code-audit"],
+      "blocked_tests": ["live-exploit"]
+    },
+    {
+      "target": "demo-iac-container-pack.zip",
+      "scope_notes": "Synthetic Dockerfile, Kubernetes, and Terraform artifacts.",
+      "allowed_tests": ["container", "cspm", "sca"],
+      "blocked_tests": ["live-cloud-write-actions"]
+    }
+  ],
+  "demo_findings_to_prepare": [
+    {
+      "title": "Reflected input rendered without output encoding",
+      "severity": "high",
+      "module": "web-scan",
+      "evidence": "Request/response proof with payload reflected in executable context",
+      "status": "open"
+    },
+    {
+      "title": "Known vulnerable dependency in package manifest",
+      "severity": "high",
+      "module": "sca",
+      "evidence": "Package name, version, CVE mapping, remediation version",
+      "status": "open"
+    },
+    {
+      "title": "Privileged container configuration",
+      "severity": "medium",
+      "module": "container",
+      "evidence": "Kubernetes securityContext or Dockerfile configuration",
+      "status": "accepted_risk"
+    }
+  ]
+}
+

@@ -1,0 +1,107 @@
+test:
+  id: "idor-sequential-adaptive-030"
+  name: "Intelligent Sequential ID - Adaptive - 030"
+  description: "Adaptive Sequential ID detection with intelligent payload generation, unlimited mutation depth, real-time context inference, and no hardcoded values."
+  version: "2.0"
+  family: "idor"
+  subtype: "sequential-id"
+  priority: "P0"
+  resource_cost: "medium"
+  safe_mode: true
+  tags: ["idor", "sequential_id", "adaptive", "learning"]
+
+target:
+  endpoint: "*"
+  method: ["GET", "POST", "PUT", "PATCH"]
+  parameters: ["*"]
+  content_types: ["application/json", "application/x-www-form-urlencoded", "*"]
+  auth_required: "auto"
+
+payload:
+  generator: "idor-auto"
+  context: "auto"
+  adaptive_context_inference: true
+  encoding: "adaptive"
+  mutation:
+    enabled: true
+    strategy: "intelligent"
+    max_iterations: "dynamic"
+    depth: "unlimited"
+    diversity: "high"
+
+  waf_bypass:
+    enabled: true
+    auto_detect: true
+    adaptive: true
+    techniques: "all"
+    randomization: true
+  framework_detection:
+    enabled: true
+    auto_adapt: true
+  
+
+detection:
+  mode: "multi-metric-intelligent"
+  metrics:
+    - "structural-diff"
+    - "side-effect"
+    - "unauthorized_access"
+    - "id_pattern"
+  thresholds:
+    mode: "adaptive"
+    initial: 0.7
+    min_confidence: 0.7
+    learning: true
+    metric_weights:
+            structural_diff: 0.35
+      side_effect: 0.3
+      unauthorized_access: 0.25
+      id_pattern: 0.1
+  baseline:
+    samples: "dynamic"
+    collection: "intelligent"
+    variance_analysis: true
+  multi_metric:
+    required: 2
+    combination: "intelligent"
+  
+
+exploitation:
+  enabled: true
+  validation:
+    mode: "comprehensive"
+    unauthorized_access: true
+    id_pattern: "auto"
+    dom_execution_sandbox: true
+  poc:
+    generate: true
+    verify: true
+    formats: ["curl", "python", "http", "javascript"]
+    depth: "unlimited"
+    include_dom_snapshot: true
+    
+  
+
+learning:
+  enabled: true
+  pattern_recognition: true
+  cross_application: true
+  adaptive_thresholds: true
+  payload_scoring: "ml-lite"
+  success_pattern_replication: true
+  
+
+fuzzing:
+  strategy: "intelligent"
+  depth: "unlimited"
+  coverage: "maximize"
+  adaptive: true
+  branching_logic: true
+  
+
+reporting:
+  severity: "auto"
+  category: "idor"
+  confidence: "calculated"
+  impact_analysis: true
+  include_attack_flow: true

@@ -1,0 +1,35 @@
+# Example GitLab CI job for running an Anaveshak scan as a merge-request gate.
+# Copy the `anaveshak_scan` job into the consuming project's .gitlab-ci.yml
+# (or `include:` this file) and set ANAVESHAK_API_URL / ANAVESHAK_API_KEY as
+# masked CI/CD variables.
+anaveshak_scan:
+  stage: test
+  image: python:3.11-slim
+  before_script:
+    - pip install httpx
+  script:
+    - touch anaveshak-allowed-fingerprints.txt
+    - >
+      python scripts/anaveshak_cli.py
+      --api-url "$ANAVESHAK_API_URL"
+      scan
+      --target "$SCAN_TARGET"
+      --wait
+      --max-severity high
+      --fail-on-sla-breach
+      --allowed-fingerprints anaveshak-allowed-fingerprints.txt
+      --policy-output anaveshak-policy-summary.json
+      --output anaveshak-scan-summary.json
+  artifacts:
+    when: always
+    paths:
+      - anaveshak-scan-summary.json
+      - anaveshak-policy-summary.json
+    reports:
+      # After the scan completes, pull the scanner-module run_id from
+      # anaveshak-scan-summary.json and fetch its GitLab SAST report via:
+      #   anaveshak_cli.py export --run-id <id> --format gitlab --output gl-sast-report.json
+      # then point this at gl-sast-report.json to populate the MR Security tab.
+      sast: gl-sast-report.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

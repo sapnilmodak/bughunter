@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.secure"
+    android:versionCode="7"
+    android:versionName="1.0.0">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <permission android:name="com.example.secure.INTERNAL" android:protectionLevel="signature" />
+
+    <application
+        android:label="Secure"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:permission="com.example.secure.INTERNAL">
+
+        <!-- permission="" removes the application-wide permission for the launcher. -->
+        <activity android:name=".MainActivity" android:exported="true" android:permission="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Protected by the inherited application permission. -->
+        <service android:name=".InheritedService" android:exported="true" />
+        <receiver android:name=".PrivateReceiver" android:exported="false" />
+        <provider android:name=".PrivateProvider" android:authorities="com.example.secure.data"
+            android:exported="false" />
+        <provider android:name=".SharedProvider" android:authorities="com.example.secure.shared"
+            android:exported="true" />
+    </application>
+</manifest>

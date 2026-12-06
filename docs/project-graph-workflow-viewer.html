@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ANAVESHAK Project Graph Workflow</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f8fb;
+        --paper: #ffffff;
+        --text: #111827;
+        --muted: #5b6472;
+        --line: #d9dee8;
+        --accent: #0f766e;
+        --code: #f1f5f9;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        line-height: 1.65;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 14px 22px;
+      }
+
+      .brand {
+        min-width: 0;
+      }
+
+      .brand strong {
+        display: block;
+        font-size: 15px;
+      }
+
+      .brand span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      button,
+      a.button {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #ffffff;
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        padding: 8px 10px;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      button:hover,
+      a.button:hover {
+        border-color: var(--accent);
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 22px 64px;
+      }
+
+      article {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 28px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.22;
+      }
+
+      h1 {
+        margin: 0 0 18px;
+        font-size: clamp(28px, 4vw, 44px);
+      }
+
+      h2 {
+        border-top: 1px solid var(--line);
+        margin-top: 34px;
+        padding-top: 24px;
+        font-size: 24px;
+      }
+
+      h3 {
+        margin-top: 28px;
+        color: #0f172a;
+        font-size: 18px;
+      }
+
+      p,
+      li {
+        color: #1f2937;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0 24px;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      code {
+        border-radius: 4px;
+        background: var(--code);
+        padding: 2px 5px;
+        font-size: 0.92em;
+      }
+
+      pre {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #0f172a;
+        color: #e5e7eb;
+        padding: 16px;
+      }
+
+      pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+      }
+
+      .mermaid {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+        margin: 18px 0 24px;
+        padding: 18px;
+      }
+
+      .error {
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fff1f2;
+        color: #991b1b;
+        padding: 16px;
+      }
+
+      .inventory {
+        margin-top: 28px;
+      }
+
+      .inventory-controls {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin: 14px 0;
+      }
+
+      .inventory input {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font: inherit;
+        padding: 10px 12px;
+      }
+
+      .inventory-count {
+        align-self: center;
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .inventory-list {
+        max-height: 520px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .inventory-row {
+        border-bottom: 1px solid var(--line);
+        display: grid;
+        gap: 8px;
+        grid-template-columns: minmax(190px, 0.36fr) minmax(0, 1fr);
+        padding: 9px 12px;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", monospace;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .inventory-row:last-child {
+        border-bottom: 0;
+      }
+
+      .inventory-file {
+        color: #0f766e;
+        overflow-wrap: anywhere;
+      }
+
+      .inventory-detail {
+        color: #334155;
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 720px) {
+        .bar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .actions {
+          width: 100%;
+          overflow-x: auto;
+        }
+
+        article {
+          padding: 18px;
+        }
+
+        table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+
+        .inventory-controls,
+        .inventory-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <strong>ANAVESHAK Project Graph Workflow</strong>
+          <span>Rendered from docs/project-graph-workflow.md</span>
+        </div>
+        <div class="actions">
+          <a class="button" href="./project-graph-workflow.md">Open Markdown</a>
+          <button type="button" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <article id="content">Loading project graph workflow...</article>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+      const content = document.getElementById("content");
+
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "loose",
+        theme: "default",
+        flowchart: { useMaxWidth: false },
+      });
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      const renderer = new marked.Renderer();
+      renderer.code = function (code, language) {
+        const source =
+          typeof code === "object" && code !== null
+            ? code.text || code.raw || ""
+            : code;
+        const lang =
+          typeof code === "object" && code !== null
+            ? code.lang || language || ""
+            : language || "";
+
+        if (lang === "mermaid") {
+          return `<div class="mermaid">${escapeHtml(source)}</div>`;
+        }
+
+        const escaped = escapeHtml(source);
+        return `<pre><code>${escaped}</code></pre>`;
+      };
+
+      marked.setOptions({ renderer });
+
+      /*
+      marked.use({
+        renderer: {
+          code(code, language) {
+            if (language === "mermaid") {
+              return `<div class="mermaid">${code}</div>`;
+            }
+            const escaped = code
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;");
+            return `<pre><code>${escaped}</code></pre>`;
+          },
+        },
+      });
+      */
+
+      function parseInventoryLine(line) {
+        const match = line.match(/^([^:]+(?::[^:]+)*?):(\d+):(.*)$/);
+        if (!match) {
+          return { file: "", detail: line };
+        }
+        return {
+          file: `${match[1]}:${match[2]}`,
+          detail: match[3].trim(),
+        };
+      }
+
+      function renderInventory(container, title, description, rows, placeholder) {
+        const section = document.createElement("section");
+        section.className = "inventory";
+        section.innerHTML = `
+          <h2>${escapeHtml(title)}</h2>
+          <p>${escapeHtml(description)}</p>
+          <div class="inventory-controls">
+            <input type="search" placeholder="${escapeHtml(placeholder)}" />
+            <span class="inventory-count"></span>
+          </div>
+          <div class="inventory-list"></div>
+        `;
+        container.appendChild(section);
+
+        const input = section.querySelector("input");
+        const count = section.querySelector(".inventory-count");
+        const list = section.querySelector(".inventory-list");
+
+        function paint() {
+          const query = input.value.trim().toLowerCase();
+          const filtered = query
+            ? rows.filter((row) => `${row.file} ${row.detail}`.toLowerCase().includes(query))
+            : rows;
+          const visible = filtered.slice(0, 600);
+          count.textContent = `${filtered.length} shown source rows${filtered.length > visible.length ? " (first 600 visible)" : ""}`;
+          list.innerHTML = visible
+            .map((row) => `
+              <div class="inventory-row">
+                <div class="inventory-file">${escapeHtml(row.file)}</div>
+                <div class="inventory-detail">${escapeHtml(row.detail)}</div>
+              </div>
+            `)
+            .join("");
+        }
+
+        input.addEventListener("input", paint);
+        paint();
+      }
+
+      async function loadTextFile(path) {
+        const response = await fetch(path, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Could not load ${path} (${response.status})`);
+        }
+        return response.text();
+      }
+
+      async function loadDocument() {
+        try {
+          const [markdown, endpointsText, filesText, symbolsText] = await Promise.all([
+            loadTextFile("./project-graph-workflow.md"),
+            loadTextFile("./project-api-endpoints.txt"),
+            loadTextFile("./project-inventory-files.txt"),
+            loadTextFile("./project-symbols.txt"),
+          ]);
+          content.innerHTML = marked.parse(markdown);
+          const diagrams = Array.from(content.querySelectorAll(".mermaid"));
+          for (let index = 0; index < diagrams.length; index += 1) {
+            const diagram = diagrams[index];
+            const source = diagram.textContent;
+            try {
+              const id = `project_graph_${index}`;
+              const rendered = await mermaid.render(id, source);
+              diagram.innerHTML = rendered.svg;
+            } catch (diagramError) {
+              diagram.innerHTML = `<div class="error"><strong>Diagram render error:</strong> ${escapeHtml(diagramError.message)}</div><pre><code>${escapeHtml(source)}</code></pre>`;
+            }
+          }
+
+          const endpointRows = endpointsText.trim().split(/\r?\n/).filter(Boolean).map(parseInventoryLine);
+          const fileRows = filesText.trim().split(/\r?\n/).filter(Boolean).map((line) => ({ file: line, detail: "file" }));
+          const symbolRows = symbolsText.trim().split(/\r?\n/).filter(Boolean).map(parseInventoryLine);
+
+          renderInventory(
+            content,
+            "14. Full API Endpoint Inventory",
+            "Generated from every FastAPI router decorator and WebSocket route found under siorf/api.",
+            endpointRows,
+            "Search endpoint, router, method, path..."
+          );
+          renderInventory(
+            content,
+            "15. Full Core File Inventory",
+            "Generated from frontend app, mobile lib, backend routers/services/controllers/engines/storage, tests, docs, and scripts.",
+            fileRows,
+            "Search file path, module, feature..."
+          );
+          renderInventory(
+            content,
+            "16. Services, Engines, Stores, Hooks, API Clients",
+            "Generated from class/export symbols across siorf and frontend/lib.",
+            symbolRows,
+            "Search service, engine, hook, store, API client..."
+          );
+        } catch (error) {
+          content.innerHTML = `<div class="error"><strong>Viewer error:</strong> ${error.message}. Run this through a local web server from the docs folder.</div>`;
+        }
+      }
+
+      loadDocument();
+    </script>
+  </body>
+</html>

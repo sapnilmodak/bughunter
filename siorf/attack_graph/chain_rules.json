@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "chains": [
+    {
+      "id": "rce_candidate",
+      "label": "RCE candidate chain",
+      "requires_all_keywords": ["webview", "javascript", "dynamic", "load"],
+      "severity": "critical",
+      "description": "WebView JavaScript bridge combined with dynamic code loading patterns may enable script execution; verify under program rules."
+    },
+    {
+      "id": "data_exfil",
+      "label": "Data exfiltration chain",
+      "requires_all_keywords": ["idor", "api"],
+      "severity": "high",
+      "description": "Insecure direct object reference on API endpoints may allow cross-account data access."
+    },
+    {
+      "id": "account_takeover",
+      "label": "Session / auth weakness chain",
+      "requires_all_keywords": ["xss", "cookie"],
+      "severity": "high",
+      "description": "XSS plus weak cookie flags can contribute to session risk; validate cookie HttpOnly/SameSite."
+    }
+  ],
+  "cross_domain_chains": [
+    {
+      "id": "leaked_secret_to_cloud_access",
+      "label": "Leaked credential reaches cloud access",
+      "requires_all_source_types": ["secrets", "cspm"],
+      "requires_all_keywords": ["key", "access"],
+      "severity": "critical",
+      "description": "A secret exposed in source code (secrets scan) combined with a cloud misconfiguration (CSPM) that grants access using credentials of that shape suggests the leaked key may unlock the misconfigured resource. Verify the specific key against the specific resource before treating this as confirmed."
+    },
+    {
+      "id": "hardcoded_credential_to_lateral_movement",
+      "label": "Hardcoded binary credential enables lateral movement",
+      "requires_all_source_types": ["secrets", "binary_analysis"],
+      "requires_all_keywords": ["credential"],
+      "severity": "critical",
+      "description": "A credential exposed both in source (secrets scan) and recovered from a compiled binary (binary analysis) suggests the same credential is embedded in a shipped artifact, which is reachable by anyone who obtains the binary rather than only source-code access."
+    },
+    {
+      "id": "vulnerable_dependency_to_runtime_exposure",
+      "label": "Vulnerable dependency reachable at runtime",
+      "requires_all_source_types": ["sca", "cspm"],
+      "requires_all_keywords": ["public", "exposed"],
+      "severity": "high",
+      "description": "A vulnerable dependency (SCA) running on infrastructure with a public-exposure misconfiguration (CSPM) suggests the vulnerable code is actually internet-reachable rather than only theoretically present, which should raise its remediation priority over an equally-scored but non-exposed instance."
+    },
+    {
+      "id": "open_device_port_to_default_credentials",
+      "label": "Discovered management port has default credentials",
+      "requires_all_source_types": ["network_discovery", "network_device_posture"],
+      "requires_all_keywords": ["open", "default"],
+      "severity": "critical",
+      "description": "Network discovery found an open management-surface port on this host, and the router/firewall posture check found it still answers to a default credential (SNMP community string or admin-UI login). Together these mean the device is both reachable and trivially accessible, not just theoretically exposed."
+    },
+    {
+      "id": "default_device_credentials_to_kerberoasting_exposure",
+      "label": "Network foothold reaches a Kerberoastable domain account",
+      "requires_all_source_types": ["network_device_posture", "active_directory"],
+      "requires_all_keywords": ["default", "kerberoastable"],
+      "severity": "critical",
+      "description": "A network device with default credentials gives an attacker an initial network foothold; from that foothold, LDAP found domain user account(s) with a servicePrincipalName set (Kerberoastable), a plausible next step toward domain compromise. Verify the device's network position actually reaches the domain controller before treating this as a confirmed path."
+    },
+    {
+      "id": "default_device_credentials_to_asrep_exposure",
+      "label": "Network foothold reaches an AS-REP-roastable domain account",
+      "requires_all_source_types": ["network_device_posture", "active_directory"],
+      "requires_all_keywords": ["default", "kerberos"],
+      "severity": "critical",
+      "description": "A network device with default credentials gives an attacker an initial network foothold; from that foothold, LDAP found domain user account(s) with Kerberos pre-authentication disabled (AS-REP-roastable), which needs no credentials at all to attempt. Verify the device's network position actually reaches the domain controller before treating this as a confirmed path."
+    },
+    {
+      "id": "vulnerable_host_to_domain_compromise",
+      "label": "Vulnerable host could pivot into domain compromise",
+      "requires_all_source_types": ["credentialed_infrastructure", "active_directory"],
+      "requires_all_keywords": ["affected", "kerberoastable"],
+      "severity": "critical",
+      "description": "A host has a known CVE match from the package inventory (credentialed infrastructure scan) and the same engagement's AD scan found Kerberoastable domain accounts. A compromised host on a domain with weak Kerberos hygiene is a materially higher risk than either finding alone - verify whether the vulnerable host has any domain trust relationship before treating this as a confirmed path."
+    },
+    {
+      "id": "open_port_to_known_cve",
+      "label": "Directly reachable service has a known CVE",
+      "requires_all_source_types": ["network_discovery", "credentialed_infrastructure"],
+      "requires_all_keywords": ["open", "affected"],
+      "severity": "high",
+      "description": "Network discovery found this host's service port open and reachable, and the credentialed infrastructure scan matched an installed package on the same host to a known CVE. Together these indicate the vulnerable software is actually network-reachable, not just present, which should raise remediation priority."
+    }
+  ]
+}

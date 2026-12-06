@@ -1,0 +1,140 @@
+{
+  "checks": [
+    {
+      "name": "mTLS: a client with no certificate is refused at the TLS layer (:8444)",
+      "ok": true,
+      "detail": "closed-without-answer"
+    },
+    {
+      "name": "mTLS: a client certificate NOT issued by the agent CA is refused at the TLS layer (:8444)",
+      "ok": true,
+      "detail": "closed-without-answer"
+    },
+    {
+      "name": "enrollment listener answers without a client certificate (:8443 is OPTIONAL by design)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent enrolled through the real gateway with a one-time token + its own CSR",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "enrollment token is burned after use",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a certificate bound to the asset was issued",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signed policy delivered over mTLS and applied by the agent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent reports its real platform (container)",
+      "ok": true,
+      "detail": "linux+container"
+    },
+    {
+      "name": "self-test task executed by the agent and succeeded",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "OS inventory task executed by the agent and succeeded",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "results are stored as evidence artifacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "self-test ran as an unprivileged agent: state dir writable, identity present",
+      "ok": true,
+      "detail": "{\"certificate_days_remaining\": 30.0, \"clock_skew_ok\": true, \"clock_skew_seconds\": -0.1, \"identity_ok\": true, \"key_file_private\": true, \"ok\": true, \"state_dir_writable\": true}"
+    },
+    {
+      "name": "inventory reflects the real OS of the agent host: Linux (real data, not fabricated)",
+      "ok": true,
+      "detail": "{\"architecture\": \"x86_64\", \"container\": true, \"hostname\": \"06284cee4299\", \"kernel\": \"6.18.58.1-microsoft-standard-WSL2\", \"os_name\": \"Debian GNU/Linux\", \"os_pretty\": \"Debian GNU/Linux 12 (bookworm)\", \""
+    },
+    {
+      "name": "refused: capability not in the agent's policy",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "refused: command-like parameter",
+      "ok": true,
+      "detail": "status 422"
+    },
+    {
+      "name": "refused: unknown capability",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "signed release built by the real builder is accepted by the control plane",
+      "ok": true,
+      "detail": "{'ok': True, 'problems': []}"
+    },
+    {
+      "name": "agent verified the signed release (signature, pinned key, digest, archive) and staged 1.4.0",
+      "ok": true,
+      "detail": "1.4.0 / staged 1.4.0; takes effect at the next service restart; previous version 1.0.0 kept for rollback"
+    },
+    {
+      "name": "agent rolled back to the previous version on instruction",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "name": "certificate rotated: a new certificate is active and the old one is superseded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the running agent keeps working with its NEW key and certificate (mTLS + signed requests)",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "agent heartbeat carried real resource telemetry (cpu/mem/disk %, certificate days, policy state)",
+      "ok": true,
+      "detail": "{\"agent_uptime_s\": 123, \"cert_days_left\": 30.0, \"cpu_pct\": 8.1, \"diag_failures\": 0, \"diag_ok\": 1, \"disk_pct\": 29.3, \"host_uptime_s\": 838, \"mem_pct\": 36.8, \"policy_hours_left\": 168.0, \"policy_state\": \"valid\", \"policy_version\": 1, \"release\": \"1.0.0\"}"
+    },
+    {
+      "name": "audit hash chain verifies (4B + Phase 5 events in one chain)",
+      "ok": true,
+      "detail": "{'ok': True, 'checked': 52, 'first_bad_seq': None, 'reason': None, 'head': {'seq': 52, 'entry_hash': '6a3041d667344af4c80b35962eaeb885a8b3dbaec87109763182d94b3e4404d8'}}"
+    },
+    {
+      "name": "audit contains policy, delivery and result events",
+      "ok": true,
+      "detail": "['agent.certificate_rotated', 'agent.enrolled', 'agent.rotation_requested', 'enrollment.created', 'fleet.agent.audit', 'fleet.capability.registered', 'fleet.diagnostic.delivered', 'fleet.diagnostic.refused', 'fleet.diagnostic.requested', 'fleet.diagnostic.succeeded', 'fleet.policy.assigned', 'fleet.policy.created']"
+    },
+    {
+      "name": "revoked agent's next call is rejected and audited",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true,
+  "agent_id": "ce661e01-6f66-4b81-8e4f-b9a9c1382e7b",
+  "measured": {
+    "policy_assignment_to_agent_applied_seconds": 29.91,
+    "two_tasks_created_to_both_results_stored_seconds": 15.71,
+    "update_deployment_to_agent_applied_seconds": 30.69,
+    "rollback_instruction_to_agent_rolled_back_seconds": 30.44,
+    "rotation_token_issued_to_new_certificate_active_seconds": 0.5,
+    "revocation_to_first_rejected_agent_call_seconds": 15.15
+  },
+  "measured_note": "wall-clock seconds on this machine; the agent polls every 15 s (policy intervals), so these are dominated by the polling interval, not by processing"
+}

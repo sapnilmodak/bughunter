@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "vulnerability": "missing_security_header",
+      "title": "Accepted risk on private health endpoint",
+      "endpoint": "https://negative-api.local/health",
+      "severity": "low",
+      "confidence": 0.77,
+      "lifecycle": {
+        "status": "accepted-risk"
+      },
+      "evidence": {
+        "confidence_tier": "heuristic"
+      }
+    }
+  ]
+}

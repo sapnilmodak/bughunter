@@ -1,0 +1,37 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.14.0",
+  "@generated": "SYNTHETIC hand-written fixture, not real tool output",
+  "site": [
+    {
+      "@name": "https://zap.example.test",
+      "@host": "zap.example.test",
+      "@port": "443",
+      "@ssl": "true",
+      "alerts": [
+        {
+          "pluginid": "40012",
+          "alertRef": "40012",
+          "alert": "Cross Site Scripting (Reflected)",
+          "name": "Cross Site Scripting (Reflected)",
+          "riskcode": "3",
+          "confidence": "2",
+          "riskdesc": "High (Medium)",
+          "desc": "<p>Reflected input.</p>",
+          "solution": "<p>Encode output.</p>",
+          "otherinfo": "",
+          "reference": "<p>https://example.test/CVE-2021-1111</p>",
+          "cweid": "79",
+          "instances": [
+            {"uri": "https://zap.example.test/a?q=1", "method": "GET", "param": "q", "attack": "<script>", "evidence": "<script>",
+             "request-header": "GET /a HTTP/1.1\r\nCookie: sid=COOKIEVALUE456\r\nAuthorization: Basic QkFTSUNWQUxVRQ==\r\n"},
+            {"uri": "https://zap.example.test/b", "method": "POST", "param": "name", "evidence": "Set-Cookie: sid=NEWCOOKIE789"}
+          ],
+          "count": "2"
+        },
+        {"pluginid": "10000", "alert": "Alert Without Risk", "cweid": "-1", "instances": []},
+        {"pluginid": "10001", "alert": "False Positive", "riskcode": "1", "confidence": "0", "instances": []}
+      ]
+    }
+  ]
+}

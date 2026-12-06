@@ -1,0 +1,18 @@
+[
+  {
+    "rule_id": "cross_site_scripting",
+    "title": "Search query is reflected into DOM sink",
+    "url": "http://juice-shop.local/rest/products/search?q=%3Cscript%3E",
+    "param": "q",
+    "severity": "high",
+    "confidence": 0.91,
+    "exploit_validation": {
+      "verified": true,
+      "evidence": {
+        "confidence_tier": "behavioral",
+        "request_replayed": true,
+        "reflection_score": 0.94
+      }
+    }
+  }
+]

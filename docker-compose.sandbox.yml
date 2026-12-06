@@ -1,0 +1,21 @@
+# OPT-IN overlay: gives the API container the host's Docker socket so the binary
+# sandbox (fuzz / crash replay) and the purple-team execution engine can start
+# containers.
+#
+# WARNING: anything that can create containers on a Docker daemon is effectively
+# root on that daemon's host. A compromised API therefore means a compromised
+# host. A filtering socket proxy does not change this, because the sandbox needs
+# container create/start. Prefer a dedicated, disposable Docker host - see
+# docker/binary-sandbox/README.md.
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.sandbox.yml up -d
+#
+# scripts/deploy_remote.sh adds this overlay when SIORF_ENABLE_DOCKER_SOCKET=1
+# (shell environment or .env).
+#
+# Also set SIORF_SANDBOX_HOST_WORK_ROOT and SIORF_EXECUTION_SANDBOX_HOST_WORK_ROOT
+# to the host paths of ./storage/sandbox and ./storage/purple_execution.
+services:
+  api:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

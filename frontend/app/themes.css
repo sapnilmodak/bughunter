@@ -1,0 +1,283 @@
+/* ═══════════════════════════════════════════════════════════════
+   THEME DESIGN LANGUAGES  (loaded LAST — overrides shell-v2)
+   Each theme re-skins the SHARED chrome that every page is built from
+   (canvas, sidebar, topbar, panels, stat tiles, page title, tables,
+   buttons, badges), so switching theme transforms every page — not
+   just colours. All values still derive from the --c-* tokens, so each
+   theme stays internally consistent. Default ('dark') is untouched.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ███████████████████████  GEN Z  ███████████████████████████████
+   Vibrant glassmorphism on a living mesh-gradient canvas. Rounded,
+   colourful, playful depth — a premium consumer-fintech feel.
+   ──────────────────────────────────────────────────────────────── */
+@keyframes thm-genz-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes thm-genz-drift {
+  0%   { transform: translate3d(0,0,0) scale(1); }
+  50%  { transform: translate3d(2%, -2%, 0) scale(1.08); }
+  100% { transform: translate3d(0,0,0) scale(1); }
+}
+
+/* Living mesh canvas behind everything */
+:root[data-theme='genz'] .shell::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 42% at 18% 20%, rgb(236 72 153 / 0.30), transparent 70%),
+    radial-gradient(40% 40% at 82% 18%, rgb(56 189 248 / 0.26), transparent 70%),
+    radial-gradient(46% 46% at 75% 85%, rgb(167 139 250 / 0.28), transparent 70%),
+    radial-gradient(38% 38% at 20% 88%, rgb(251 191 36 / 0.18), transparent 70%);
+  filter: blur(6px);
+  animation: thm-genz-drift 18s ease-in-out infinite;
+}
+:root[data-theme='genz'] .shell { background-image: radial-gradient(var(--dot) 1px, transparent 1px); }
+
+/* Glass sidebar + topbar */
+:root[data-theme='genz'] .shell > .sidebar,
+:root[data-theme='genz'] .topbar {
+  background: rgb(var(--c-surface) / 0.62);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid rgb(var(--c-veil) / 0.12);
+  border-radius: 24px;
+  box-shadow: 0 18px 50px rgb(10 6 20 / 0.45);
+}
+:root[data-theme='genz'] .brand-mark { filter: drop-shadow(0 4px 14px rgb(236 72 153 / 0.5)); }
+:root[data-theme='genz'] .nav-item { border-radius: 999px; }
+:root[data-theme='genz'] .nav-item.active {
+  background: linear-gradient(100deg, var(--accent), var(--violet));
+  color: #fff;
+  box-shadow: 0 8px 22px rgb(236 72 153 / 0.4);
+}
+:root[data-theme='genz'] .nav-item.active svg { color: #fff; }
+
+/* Glass panels / cards with gradient edge + lift */
+:root[data-theme='genz'] .console-panel,
+:root[data-theme='genz'] .glass,
+:root[data-theme='genz'] .console-tile,
+:root[data-theme='genz'] .adm-panel,
+:root[data-theme='genz'] .adm-card {
+  background: rgb(var(--c-surface) / 0.58);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  border: 1px solid rgb(var(--c-veil) / 0.12);
+  border-radius: 22px;
+  box-shadow: 0 14px 36px rgb(10 6 20 / 0.38);
+  transition: transform 0.18s var(--ease), border-color 0.18s, box-shadow 0.18s;
+}
+:root[data-theme='genz'] .console-panel:hover,
+:root[data-theme='genz'] .glass-hover:hover,
+:root[data-theme='genz'] .console-tile-btn:hover,
+:root[data-theme='genz'] .adm-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 22px 48px rgb(236 72 153 / 0.22);
+}
+:root[data-theme='genz'] .console-panel::before { background: linear-gradient(90deg, var(--accent), var(--violet), var(--blue)); height: 3px; opacity: 1; }
+
+/* Stat tiles: gradient numbers, glowing dot */
+:root[data-theme='genz'] .console-tile-value {
+  background: linear-gradient(100deg, var(--accent), var(--violet));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+:root[data-theme='genz'] .console-tile-rail { box-shadow: 0 0 12px currentColor; }
+
+/* Page title: animated gradient */
+:root[data-theme='genz'] .console-title,
+:root[data-theme='genz'] .content-inner h1 {
+  font-weight: 700; letter-spacing: -0.02em;
+  background: linear-gradient(100deg, var(--accent), var(--violet) 55%, var(--blue));
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: thm-genz-flow 6s linear infinite alternate;
+}
+:root[data-theme='genz'] .console-title-icon {
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  color: #fff; box-shadow: 0 6px 18px rgb(236 72 153 / 0.4);
+}
+
+/* Buttons + badges */
+:root[data-theme='genz'] .btn { border-radius: 999px; }
+:root[data-theme='genz'] .btn-primary,
+:root[data-theme='genz'] .btn-primary:hover {
+  color: #fff; border-radius: 999px; font-weight: 650;
+  background: linear-gradient(100deg, var(--accent), var(--violet) 55%, var(--blue));
+  background-size: 200% auto; box-shadow: 0 8px 24px rgb(236 72 153 / 0.45);
+}
+:root[data-theme='genz'] .badge,
+:root[data-theme='genz'] .console-pill { border-radius: 999px; font-weight: 700; }
+
+
+/* ███████████████████████  NEXT-GEN  ███████████████████████████
+   Holographic cyber-HUD: animated grid canvas, angular bracketed
+   panels, neon cyan edges, uppercase micro-labels. SOC-console feel.
+   ──────────────────────────────────────────────────────────────── */
+@keyframes thm-ng-scan { 0% { background-position: 0 0; } 100% { background-position: 0 -600px; } }
+
+:root[data-theme='nextgen'] .shell::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgb(34 211 238 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(34 211 238 / 0.06) 1px, transparent 1px),
+    radial-gradient(60% 50% at 50% 0%, rgb(34 211 238 / 0.10), transparent 70%),
+    radial-gradient(55% 55% at 90% 100%, rgb(99 102 241 / 0.12), transparent 70%);
+  background-size: 46px 46px, 46px 46px, 100% 100%, 100% 100%;
+  animation: thm-ng-scan 14s linear infinite;
+}
+:root[data-theme='nextgen'] .shell { background-image: none; }
+
+/* Sidebar / topbar: sharp HUD rails */
+:root[data-theme='nextgen'] .shell > .sidebar,
+:root[data-theme='nextgen'] .topbar {
+  background: rgb(var(--c-surface) / 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(34 211 238 / 0.08), 0 0 30px rgb(0 10 25 / 0.5);
+}
+:root[data-theme='nextgen'] .brand-name { text-transform: uppercase; letter-spacing: 0.18em; }
+:root[data-theme='nextgen'] .nav-item { border-radius: 2px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; }
+:root[data-theme='nextgen'] .nav-item.active {
+  background: rgb(34 211 238 / 0.12);
+  color: var(--accent-strong);
+  box-shadow: inset 2px 0 0 var(--accent), 0 0 18px rgb(34 211 238 / 0.18);
+}
+:root[data-theme='nextgen'] .nav-item.active svg { color: var(--accent); filter: drop-shadow(0 0 6px rgb(34 211 238 / 0.8)); }
+
+/* Panels: sharp, cyan edge, corner brackets, faint grid */
+:root[data-theme='nextgen'] .console-panel,
+:root[data-theme='nextgen'] .glass,
+:root[data-theme='nextgen'] .console-tile,
+:root[data-theme='nextgen'] .adm-panel,
+:root[data-theme='nextgen'] .adm-card {
+  position: relative;
+  background: rgb(var(--c-surface) / 0.85);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgb(34 211 238 / 0.08), 0 10px 30px rgb(0 10 25 / 0.5);
+  background-image: linear-gradient(180deg, rgb(34 211 238 / 0.03), transparent 140px);
+}
+:root[data-theme='nextgen'] .console-panel::after,
+:root[data-theme='nextgen'] .console-tile::after {
+  content: ''; position: absolute; top: 0; right: 0; width: 14px; height: 14px;
+  border-top: 2px solid var(--accent); border-right: 2px solid var(--accent);
+  opacity: 0.7; display: block;
+}
+:root[data-theme='nextgen'] .console-panel:hover,
+:root[data-theme='nextgen'] .glass-hover:hover,
+:root[data-theme='nextgen'] .console-tile-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(34 211 238 / 0.3), 0 0 28px rgb(34 211 238 / 0.14);
+  transform: none;
+}
+
+/* Stat tiles + title: mono, uppercase, glow */
+:root[data-theme='nextgen'] .console-tile-value { font-family: var(--mono); text-shadow: 0 0 16px rgb(34 211 238 / 0.3); }
+:root[data-theme='nextgen'] .console-tile-label { text-transform: uppercase; letter-spacing: 0.1em; }
+:root[data-theme='nextgen'] .console-title,
+:root[data-theme='nextgen'] .content-inner h1 { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+:root[data-theme='nextgen'] .console-title::after,
+:root[data-theme='nextgen'] .content-inner h1::after {
+  content: ''; display: block; width: 56px; height: 2px; margin-top: 8px;
+  background: var(--accent); box-shadow: 0 0 10px rgb(34 211 238 / 0.9);
+}
+:root[data-theme='nextgen'] .console-title-icon { border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(34 211 238 / 0.5); }
+
+/* Buttons + badges + tables */
+:root[data-theme='nextgen'] .btn {
+  text-transform: uppercase; letter-spacing: 0.07em; font-size: 11.5px; font-weight: 600; border-radius: 0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+:root[data-theme='nextgen'] .btn-primary,
+:root[data-theme='nextgen'] .btn-primary:hover {
+  background: var(--accent); color: var(--accent-ink);
+  box-shadow: 0 0 20px rgb(34 211 238 / 0.5), inset 0 0 0 1px rgb(125 252 255 / 0.7);
+}
+:root[data-theme='nextgen'] .badge,
+:root[data-theme='nextgen'] .console-pill { border-radius: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 10.5px; }
+:root[data-theme='nextgen'] .content-inner table thead th { border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent-strong); }
+
+
+/* ███████████████████████  FORMAL  █████████████████████████████
+   Executive corporate light: pristine white cards with a navy accent
+   rail, layered soft shadows, serif headings, generous calm. Premium
+   enterprise (think Stripe / Bloomberg-light) — serious and trustworthy.
+   ──────────────────────────────────────────────────────────────── */
+:root[data-theme='formal'] .shell::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(30 64 124 / 0.04), transparent 40%);
+}
+:root[data-theme='formal'] .shell { background-image: none; }
+
+/* Sidebar / topbar: crisp white, refined shadow, navy brand accent */
+:root[data-theme='formal'] .shell > .sidebar {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgb(20 40 90 / 0.06), 0 10px 30px rgb(20 40 90 / 0.08);
+}
+:root[data-theme='formal'] .shell > .sidebar .brand { border-bottom: 2px solid var(--accent); }
+:root[data-theme='formal'] .topbar {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 1px 3px rgb(20 40 90 / 0.06);
+}
+:root[data-theme='formal'] .nav-item { border-radius: 7px; }
+:root[data-theme='formal'] .nav-item.active {
+  background: var(--accent-soft); color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  border-radius: 0 7px 7px 0; font-weight: 600;
+}
+:root[data-theme='formal'] .nav-item.active svg { color: var(--accent); filter: none; }
+
+/* Panels: pristine white, navy top-accent, layered shadow */
+:root[data-theme='formal'] .console-panel,
+:root[data-theme='formal'] .glass,
+:root[data-theme='formal'] .console-tile,
+:root[data-theme='formal'] .adm-panel,
+:root[data-theme='formal'] .adm-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(20 40 90 / 0.05), 0 6px 20px rgb(20 40 90 / 0.06);
+}
+:root[data-theme='formal'] .console-panel::before { background: var(--accent); height: 2px; opacity: 1; }
+:root[data-theme='formal'] .console-panel:hover,
+:root[data-theme='formal'] .glass-hover:hover,
+:root[data-theme='formal'] .console-tile-btn:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 4px rgb(20 40 90 / 0.06), 0 14px 32px rgb(20 40 90 / 0.1);
+  transform: none;
+}
+:root[data-theme='formal'] .console-tile-value { color: var(--accent); font-weight: 700; }
+
+/* Headings: serif, refined */
+:root[data-theme='formal'] .console-title,
+:root[data-theme='formal'] .content-inner h1,
+:root[data-theme='formal'] .content-inner h1.font-heading,
+:root[data-theme='formal'] .adm-group-head h2,
+:root[data-theme='formal'] .auth-card h2 {
+  font-family: Georgia, 'Times New Roman', 'Noto Serif JP', serif;
+  font-weight: 600; letter-spacing: -0.01em; color: var(--text);
+}
+:root[data-theme='formal'] .console-title-icon { background: var(--accent-soft); color: var(--accent); border-radius: 6px; }
+
+/* Buttons / badges / tables / glows off */
+:root[data-theme='formal'] .btn { border-radius: var(--radius-sm); font-weight: 600; }
+:root[data-theme='formal'] .btn-primary { background: var(--accent); color: #fff; box-shadow: none; }
+:root[data-theme='formal'] .btn-primary:hover { background: var(--accent-strong); box-shadow: none; filter: none; }
+:root[data-theme='formal'] .badge,
+:root[data-theme='formal'] .console-pill { border-radius: 4px; font-weight: 600; }
+:root[data-theme='formal'] .content-inner table thead th { color: var(--accent); border-bottom: 1px solid var(--border-strong); }
+
+/* Calm the motion for the professional theme */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='genz'] .shell::before,
+  :root[data-theme='nextgen'] .shell::before,
+  :root[data-theme='genz'] .console-title,
+  :root[data-theme='genz'] .content-inner h1 { animation: none; }
+}

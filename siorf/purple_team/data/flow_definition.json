@@ -1,0 +1,12 @@
+{
+  "siorf_flow_required": true,
+  "description": "SIORF orchestrates scenarios, binary analysis, and exploit PoCs. Third-party red-team frameworks are never executed by SIORF; run them only in an authorized lab and feed artifacts into Binary Analysis.",
+  "flow_steps": [
+    "Select or create a purple-team scenario and start a run.",
+    "For each phase: perform authorized lab work out of band (optional).",
+    "Upload resulting artifacts through Binary Analysis (or ingest via existing APIs).",
+    "Link each phase to the corresponding binary analysis_id.",
+    "Optionally generate exploit PoCs from a phase (uses the linked analysis).",
+    "Complete or cancel the run when the exercise ends."
+  ]
+}

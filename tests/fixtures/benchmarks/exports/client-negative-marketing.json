@@ -1,0 +1,19 @@
+{
+  "findings": [
+    {
+      "vulnerability": "reflected_xss",
+      "title": "Weak reflected keyword candidate",
+      "endpoint": "https://negative-control.local/search?q=hello",
+      "parameter": "q",
+      "severity": "medium",
+      "confidence": 0.42,
+      "metrics": {
+        "reflection": 0.08
+      },
+      "evidence": {
+        "confidence_tier": "keyword_match",
+        "reflection_score": 0.08
+      }
+    }
+  ]
+}

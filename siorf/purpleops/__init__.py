@@ -1,0 +1,1 @@
+"""Phase 6: purple team, MITRE ATT&CK intelligence and detection engineering. Defensive only: it ingests intelligence and telemetry, validates detections and records evidence; it executes no attacks."""

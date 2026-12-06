@@ -1,0 +1,107 @@
+test:
+  id: "ssrf-internal-ip-adaptive-055"
+  name: "Intelligent Internal IP Access - Adaptive - 055"
+  description: "Adaptive Internal IP Access detection with intelligent payload generation, unlimited mutation depth, real-time context inference, and no hardcoded values."
+  version: "2.0"
+  family: "ssrf"
+  subtype: "internal-ip"
+  priority: "P0"
+  resource_cost: "medium"
+  safe_mode: true
+  tags: ["ssrf", "internal_ip", "adaptive", "learning"]
+
+target:
+  endpoint: "*"
+  method: ["GET", "POST", "PUT", "PATCH"]
+  parameters: ["*"]
+  content_types: ["application/json", "application/x-www-form-urlencoded", "*"]
+  auth_required: "auto"
+
+payload:
+  generator: "ssrf-auto"
+  context: "auto"
+  adaptive_context_inference: true
+  encoding: "adaptive"
+  mutation:
+    enabled: true
+    strategy: "intelligent"
+    max_iterations: "dynamic"
+    depth: "unlimited"
+    diversity: "high"
+
+  waf_bypass:
+    enabled: true
+    auto_detect: true
+    adaptive: true
+    techniques: "all"
+    randomization: true
+  framework_detection:
+    enabled: true
+    auto_adapt: true
+  
+
+detection:
+  mode: "multi-metric-intelligent"
+  metrics:
+    - "structural-diff"
+    - "header-anomaly"
+    - "side-effect"
+    - "internal_access"
+  thresholds:
+    mode: "adaptive"
+    initial: 0.7
+    min_confidence: 0.7
+    learning: true
+    metric_weights:
+            structural_diff: 0.3
+      header_anomaly: 0.25
+      side_effect: 0.3
+      internal_access: 0.15
+  baseline:
+    samples: "dynamic"
+    collection: "intelligent"
+    variance_analysis: true
+  multi_metric:
+    required: 2
+    combination: "intelligent"
+  
+
+exploitation:
+  enabled: true
+  validation:
+    mode: "comprehensive"
+    internal_access: true
+    redirect_chain: "auto"
+    dom_execution_sandbox: true
+  poc:
+    generate: true
+    verify: true
+    formats: ["curl", "python", "http", "javascript"]
+    depth: "unlimited"
+    include_dom_snapshot: true
+    
+  
+
+learning:
+  enabled: true
+  pattern_recognition: true
+  cross_application: true
+  adaptive_thresholds: true
+  payload_scoring: "ml-lite"
+  success_pattern_replication: true
+  
+
+fuzzing:
+  strategy: "intelligent"
+  depth: "unlimited"
+  coverage: "maximize"
+  adaptive: true
+  branching_logic: true
+  
+
+reporting:
+  severity: "auto"
+  category: "ssrf"
+  confidence: "calculated"
+  impact_analysis: true
+  include_attack_flow: true

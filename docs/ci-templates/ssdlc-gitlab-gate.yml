@@ -1,0 +1,30 @@
+# Include this job after your scan jobs. Configure ANAVESHAK_API_URL, SSDLC_WORKSPACE_ID (the release workspace on
+# the Secure SDLC page), ANAVESHAK_WORKSPACE_ID (the team workspace that owns it, from the Workspaces page),
+# either ANAVESHAK_API_KEY (preferred: a "siorf_" key granted ssdlc:read, owned by a member of that team workspace)
+# or ANAVESHAK_USER and ANAVESHAK_PASS (a service account with the same access) as protected, masked GitLab variables.
+ssdlc_release_gate:
+  stage: deploy
+  image: python:3.11-slim
+  script:
+    - |
+      python - <<'PY'
+      import json, os, sys, urllib.request
+      base = os.environ["ANAVESHAK_API_URL"].rstrip("/")
+      token = os.environ.get("ANAVESHAK_API_KEY")
+      if not token:
+          login = urllib.request.Request(
+              f"{base}/api/v1/auth/login",
+              data=json.dumps({"username": os.environ["ANAVESHAK_USER"], "password": os.environ["ANAVESHAK_PASS"]}).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          token = json.load(urllib.request.urlopen(login))["access_token"]
+      req = urllib.request.Request(
+          f"{base}/api/v1/ssdlc/{os.environ['SSDLC_WORKSPACE_ID']}/release-gate",
+          headers={"Authorization": f"Bearer {token}", "X-Workspace-Id": os.environ["ANAVESHAK_WORKSPACE_ID"]},
+      )
+      decision = json.load(urllib.request.urlopen(req))
+      print(json.dumps(decision, indent=2))
+      sys.exit(0 if decision["decision"] == "approved" else 1)
+      PY
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

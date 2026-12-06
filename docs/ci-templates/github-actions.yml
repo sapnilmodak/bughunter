@@ -1,0 +1,47 @@
+# Example GitHub Action for running an Anaveshak scan as a CI gate.
+# Copy this into the consuming repository at .github/workflows/anaveshak-scan.yml
+# and set ANAVESHAK_API_URL / ANAVESHAK_API_KEY as repo/organization secrets.
+name: Anaveshak Security Scan
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CLI dependency
+        run: pip install httpx
+
+      - name: Run Anaveshak scan and apply policy gate
+        env:
+          ANAVESHAK_API_URL: ${{ secrets.ANAVESHAK_API_URL }}
+          ANAVESHAK_API_KEY: ${{ secrets.ANAVESHAK_API_KEY }}
+        run: |
+          touch anaveshak-allowed-fingerprints.txt
+          python scripts/anaveshak_cli.py \
+            --api-url "$ANAVESHAK_API_URL" \
+            scan \
+            --target "${{ vars.SCAN_TARGET }}" \
+            --wait \
+            --max-severity high \
+            --fail-on-sla-breach \
+            --allowed-fingerprints anaveshak-allowed-fingerprints.txt \
+            --policy-output anaveshak-policy-summary.json \
+            --output anaveshak-scan-summary.json
+
+      - name: Upload scan artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anaveshak-scan-artifacts
+          path: |
+            anaveshak-scan-summary.json
+            anaveshak-policy-summary.json

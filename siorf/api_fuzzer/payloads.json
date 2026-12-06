@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "sqli": [
+    "' OR '1'='1",
+    "\" OR 1=1--",
+    "1' AND '1'='1",
+    "1; SELECT 1--"
+  ],
+  "xss": [
+    "\"><svg/onload=console.log('siorf')>",
+    "'-alert(1)-'",
+    "<img src=x onerror=console.log('siorf')>"
+  ],
+  "idor": ["0", "-1", "999999", "00001"]
+}

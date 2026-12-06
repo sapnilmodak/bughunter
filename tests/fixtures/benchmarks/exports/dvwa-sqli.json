@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "case_id": "dvwa-sqli-low",
+      "findings": [
+        {
+          "vulnerability": "sql_error",
+          "title": "SQL error disclosure",
+          "endpoint": "http://dvwa.local/vulnerabilities/sqli/?id=1%27&Submit=Submit",
+          "parameter": "id",
+          "severity": "high",
+          "confidence": 0.87,
+          "metrics": {
+            "signature": 0.9,
+            "structural_diff": 0.48
+          },
+          "evidence": {
+            "confidence_tier": "differential",
+            "signature_score": 0.9,
+            "differential_gap": 0.48
+          }
+        }
+      ]
+    }
+  ]
+}

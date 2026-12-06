@@ -1,0 +1,195 @@
+stages:
+  - verify
+  - deploy
+
+default:
+  interruptible: true
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+    - frontend/.npm/
+
+backend_verify:
+  stage: verify
+  image: python:3.11-slim
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - python -m compileall siorf
+    - python -c "from siorf.api.server import create_app; app = create_app(); print(app.title)"
+
+backend_test:
+  stage: verify
+  image: python:3.11-slim
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+    - python -m pip install --upgrade pip
+    - pip install -r requirements-dev.txt
+  script:
+    - python -m pytest tests -v
+
+# Every Alembic revision applied to a real, empty PostgreSQL (SQLite hides
+# PostgreSQL-only failures). env.py only reads DATABASE_URL when
+# DATABASE_TYPE=postgresql; without it this would silently migrate SQLite.
+backend_migrations:
+  stage: verify
+  image: python:3.11-slim
+  services:
+    - name: postgres:15-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: ci
+    POSTGRES_USER: ci
+    # Throwaway job-local database, reachable only by this job.
+    POSTGRES_HOST_AUTH_METHOD: trust
+    DATABASE_TYPE: postgresql
+    DATABASE_URL: "postgresql://ci@postgres:5432/ci"
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - |
+      python - <<'PY'
+      import os, sys, time, psycopg2
+      for _ in range(60):
+          try:
+              psycopg2.connect(os.environ["DATABASE_URL"]).close()
+              sys.exit(0)
+          except psycopg2.OperationalError as exc:
+              last = exc
+              time.sleep(1)
+      sys.exit(f"PostgreSQL service never became reachable: {last}")
+      PY
+    - test "$(alembic heads | wc -l)" -eq 1
+    - alembic upgrade head
+    # A second run must be a clean no-op.
+    - alembic upgrade head
+    - alembic current | grep -q "(head)"
+
+secrets_precommit_check:
+  stage: verify
+  image: python:3.11-slim
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    # Offline secrets scan of the commit tree via the shared pre-commit script.
+    - python scripts/anaveshak_secrets_precommit.py --tracked
+
+# Dogfooding: the platform's own SAST engine scans this repository's tracked source.
+# Fails on any NEW confirmed (dataflow-proven) critical/high finding; pattern-only
+# matches stay advisory in the job log. Baseline: .ci/self-scan-baseline.json.
+self_sast_gate:
+  stage: verify
+  image: python:3.11-slim
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - python scripts/ci_self_scan.py
+
+# Coverage floor for the audit-critical packages (SAST / code-audit / SCA / SSDLC gate).
+audit_core_coverage:
+  stage: verify
+  image: python:3.11-slim
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+    - python -m pip install --upgrade pip
+    - pip install -r requirements-dev.txt pytest-cov
+  script:
+    - python -m pytest tests/sast tests/code_audit tests/sca tests/test_sca_module.py tests/api/test_ssdlc_gate_integrity.py
+      --cov=siorf/sast --cov=siorf/code_audit --cov=siorf/sca --cov-report=term --cov-fail-under=70 -q
+
+# Known-vulnerable dependency audit. The npm job is a hard gate (production deps are
+# clean at high+). The Python job stays advisory until its first CI run has been
+# reviewed - pip-audit could not be executed on the dev host, so its result is unverified.
+dependency_audit_python:
+  stage: verify
+  image: python:3.11-slim
+  allow_failure: true
+  script:
+    - pip install pip-audit
+    - pip-audit -r requirements.txt --progress-spinner off
+
+dependency_audit_npm:
+  stage: verify
+  image: node:20-alpine
+  before_script:
+    - cd frontend
+  script:
+    - npm audit --omit=dev --audit-level=high
+
+frontend_build:
+  stage: verify
+  image: node:20-alpine
+  before_script:
+    - cd frontend
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - npm run build
+
+frontend_lint:
+  stage: verify
+  image: node:20-alpine
+  before_script:
+    - cd frontend
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - npm run lint
+
+frontend_unit:
+  stage: verify
+  image: node:20-alpine
+  before_script:
+    - cd frontend
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - npm run test
+
+# Flutter mobile app — runs when mobile/** changes.
+# Uses the Cirrus Labs Flutter image; allow_failure so missing SDK
+# quirks don't block the main pipeline.
+mobile_verify:
+  stage: verify
+  image: ghcr.io/cirruslabs/flutter:stable
+  allow_failure: true
+  rules:
+    - changes:
+        - mobile/**/*
+      when: on_success
+    - when: never
+  before_script:
+    - cd mobile
+    - flutter --version
+    - flutter pub get
+  script:
+    - flutter analyze
+    - flutter test
+
+deploy_production:
+  stage: deploy
+  image: alpine:3.20
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+  before_script:
+    - apk add --no-cache openssh-client zip bash
+    - mkdir -p ~/.ssh
+    - printf "%s" "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+  script:
+    - zip -qr deploy.zip . -x ".git/*" ".cache/*" "frontend/node_modules/*" "frontend/.next/*" "red_team/*" "*.pem" "deploy.zip"
+    - scp deploy.zip "$DEPLOY_USER@$DEPLOY_HOST:/tmp/bug-hunter-deploy.zip"
+    # Run this commit's deploy script, not the copy left on the server by the previous release.
+    - scp scripts/deploy_remote.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/bug-hunter-deploy.sh"
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "bash /tmp/bug-hunter-deploy.sh /tmp/bug-hunter-deploy.zip /opt/bug-hunter"
+  environment:
+    name: production

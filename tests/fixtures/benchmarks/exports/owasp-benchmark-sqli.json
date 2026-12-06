@@ -1,0 +1,22 @@
+{
+  "scanner": "anaveshak",
+  "findings": [
+    {
+      "vulnerability": "sqli",
+      "title": "SQL injection in benchmark servlet",
+      "endpoint": "http://owasp-benchmark.local/BenchmarkTest00001?BenchmarkTest00001=1'",
+      "parameter": "BenchmarkTest00001",
+      "severity": "high",
+      "confidence": 0.9,
+      "metrics": {
+        "signature": 0.94,
+        "structural_diff": 0.52
+      },
+      "evidence": {
+        "confidence_tier": "multi_metric",
+        "signature_score": 0.94,
+        "differential_gap": 0.52
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Deliberately vulnerable targets: published on loopback only by default.
+# On native Linux, set BENCH_BIND_ADDRESS=172.17.0.1 (docker bridge) if a
+# containerised API has to reach them through host.docker.internal.
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "${BENCH_BIND_ADDRESS:-127.0.0.1}:13000:3000"
+    restart: unless-stopped
+
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    ports:
+      - "${BENCH_BIND_ADDRESS:-127.0.0.1}:13001:80"
+    restart: unless-stopped
+
+  webgoat:
+    image: webgoat/webgoat:latest
+    ports:
+      - "${BENCH_BIND_ADDRESS:-127.0.0.1}:13002:8080"
+    restart: unless-stopped

@@ -1,0 +1,196 @@
+﻿{
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "cpu_count": 8,
+    "database": "SQLite (aiosqlite), single process",
+    "network": "in-process (no TLS, no socket)",
+    "note": "Docker Desktop on Windows 11; numbers are a baseline for this environment only. No PostgreSQL, network or TLS throughput was measured and no capacity is claimed."
+  },
+  "io_baseline_this_environment": {
+    "raw_write_plus_fsync": {
+      "n": 300,
+      "mean": 118.457,
+      "p50": 21.323,
+      "p95": 513.996,
+      "max": 2438.59,
+      "unit": "ms"
+    },
+    "sqlite_wal_commit": {
+      "n": 300,
+      "mean": 3.392,
+      "p50": 2.409,
+      "p95": 5.343,
+      "max": 156.492,
+      "unit": "ms"
+    },
+    "note": "p95 is dominated by storage stalls of this Docker Desktop/WSL2 setup, not by the code under test: a heartbeat performs several commits, so multi-second tails in the idle-cycle figures are stacked stalls"
+  },
+  "crypto": {
+    "control_plane_sign_task_envelope_ed25519": {
+      "n": 500,
+      "mean": 0.041,
+      "p50": 0.037,
+      "p95": 0.062,
+      "max": 0.247,
+      "unit": "ms"
+    },
+    "agent_verify_task_envelope_ed25519": {
+      "n": 500,
+      "mean": 0.164,
+      "p50": 0.148,
+      "p95": 0.235,
+      "max": 1.421,
+      "unit": "ms"
+    },
+    "agent_sign_request_ecdsa_p256": {
+      "n": 500,
+      "mean": 0.037,
+      "p50": 0.034,
+      "p95": 0.062,
+      "max": 0.141,
+      "unit": "ms"
+    },
+    "control_plane_verify_request_ecdsa_p256": {
+      "n": 500,
+      "mean": 0.08,
+      "p50": 0.08,
+      "p95": 0.105,
+      "max": 0.158,
+      "unit": "ms"
+    }
+  },
+  "agent_local_policy": {
+    "agent_apply_signed_policy_incl_disk_write": {
+      "n": 300,
+      "mean": 4.334,
+      "p50": 3.146,
+      "p95": 6.381,
+      "max": 219.857,
+      "unit": "ms"
+    },
+    "agent_full_local_task_authorization": {
+      "n": 500,
+      "mean": 0.272,
+      "p50": 0.248,
+      "p95": 0.42,
+      "max": 0.945,
+      "unit": "ms"
+    }
+  },
+  "executor": {
+    "isolated_executor_spawn_and_run_os_inventory": {
+      "n": 15,
+      "mean": 648.219,
+      "p50": 654.497,
+      "p95": 715.133,
+      "max": 770.545,
+      "unit": "ms"
+    }
+  },
+  "control_plane_single_agent": {
+    "idle_agent_cycle_heartbeat_plus_sync_incl_signing_and_db": {
+      "n": 100,
+      "mean": 285.522,
+      "p50": 252.221,
+      "p95": 421.378,
+      "max": 959.163,
+      "unit": "ms"
+    },
+    "create_task_authorization_and_insert": {
+      "n": 20,
+      "mean": 19.939,
+      "p50": 17.333,
+      "p95": 41.917,
+      "max": 41.98,
+      "unit": "ms"
+    },
+    "task_create_to_result_stored_one_agent_two_cycles_incl_spawn": {
+      "n": 20,
+      "mean": 1319.308,
+      "p50": 1265.824,
+      "p95": 1530.693,
+      "max": 2218.646,
+      "unit": "ms"
+    },
+    "overview_query_one_agent_ms": 1.936,
+    "list_fleet_one_agent_ms": 1.022
+  },
+  "fleet": {
+    "agents": 20,
+    "rounds": 5,
+    "enrollment": {
+      "per_agent_issue_token_plus_enroll": {
+        "n": 20,
+        "mean": 176.172,
+        "p50": 97.375,
+        "p95": 321.007,
+        "max": 770.615,
+        "unit": "ms"
+      },
+      "agents_per_second_sequential": 5.4
+    },
+    "heartbeat_ingestion": {
+      "sequential_per_second": 18.7
+    },
+    "policy_distribution": {
+      "signed_policy_returned_to_all_agents_sequential_seconds": 5.673,
+      "per_agent_sync_returning_policy": {
+        "n": 20,
+        "mean": 283.513,
+        "p50": 53.233,
+        "p95": 1282.762,
+        "max": 2231.292,
+        "unit": "ms"
+      }
+    },
+    "concurrent_sync": {
+      "agents_syncing_at_once": 20,
+      "per_request_latency_under_that_concurrency": {
+        "n": 100,
+        "mean": 440.235,
+        "p50": 436.563,
+        "p95": 525.475,
+        "max": 525.595,
+        "unit": "ms"
+      },
+      "round_wall_seconds": {
+        "n": 5,
+        "mean": 442.837,
+        "p50": 438.969,
+        "p95": 528.086,
+        "max": 528.086,
+        "unit": "ms"
+      },
+      "syncs_per_second": 45.2
+    },
+    "diagnostic_scheduling": {
+      "create_authorized_tasks_per_second": 38.7,
+      "deliver_signed_tasks_to_all_agents_concurrent_seconds": 1.215
+    },
+    "update_distribution": {
+      "deployment_creation_with_targets_ms": 350.89,
+      "offers_returned": 20,
+      "offer_round_concurrent_seconds": 1.32,
+      "artifact_1MB_serve_and_digest_check": {
+        "n": 20,
+        "mean": 1.604,
+        "p50": 1.574,
+        "p95": 2.119,
+        "max": 2.33,
+        "unit": "ms"
+      },
+      "note": "in-process: excludes network transfer and TLS"
+    },
+    "revocation": {
+      "revoke_agent_per_second": 6.1,
+      "agents_refused_on_next_call": "20/20",
+      "control_plane_propagation": "immediate (the next authenticate reads the revoked state from the same database); end-to-end seconds incl. the agent's poll interval are in docs/phase5/e2e_result.json"
+    }
+  },
+  "process": {
+    "peak_rss_mb_of_this_benchmark_process_including_test_harness_and_control_plane": 89.2,
+    "cpu_user_s": 5.54,
+    "note": "one process holding the control plane, N agents' keys and the harness: NOT the agent's footprint (agent footprint: docs/phase5/e2e_agent_stats.json, taken from docker stats of the real agent container)"
+  }
+}

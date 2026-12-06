@@ -1,0 +1,397 @@
+services:
+  # Traefik never gets the Docker socket itself. This proxy is the only thing
+  # that mounts it for routing, and answers read-only discovery calls (GET only,
+  # POST=0). Note CONTAINERS=1 still lets a compromised Traefik read container
+  # inspect output (including environment variables).
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    container_name: siorf-docker-socket-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      EVENTS: 1
+      PING: 1
+      VERSION: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - socket_proxy
+
+  traefik:
+    # >= 3.6.1 is required: older releases speak Docker API 1.24, which current
+    # Docker Engines reject, leaving Traefik with no routes.
+    image: traefik:v3.6
+    container_name: siorf-traefik
+    restart: unless-stopped
+    depends_on:
+      - docker-socket-proxy
+    networks:
+      - default
+      - socket_proxy
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.endpoint=tcp://docker-socket-proxy:2375"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--certificatesresolvers.${TRAEFIK_CERT_RESOLVER}.acme.email=${TRAEFIK_ACME_EMAIL}"
+      - "--certificatesresolvers.${TRAEFIK_CERT_RESOLVER}.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.${TRAEFIK_CERT_RESOLVER}.acme.httpchallenge=true"
+      - "--certificatesresolvers.${TRAEFIK_CERT_RESOLVER}.acme.httpchallenge.entrypoint=web"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - traefik_letsencrypt:/letsencrypt
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: siorf-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data_v15:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: siorf-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    env_file:
+      - .env
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: siorf-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ENVIRONMENT: production
+      DATABASE_TYPE: postgresql
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://default:${REDIS_PASSWORD}@redis:6379/0
+      STORAGE_PATH: /app/storage/uploads
+      # Set to false when dedicated workers run (--profile workers).
+      SIORF_QUEUE_EMBEDDED_WORKER: ${SIORF_QUEUE_EMBEDDED_WORKER:-true}
+      SCAN_LOCALHOST_HOST: ${SCAN_LOCALHOST_HOST:-host.docker.internal}
+      # Sandbox dynamic analysis (siorf/binary_analysis/sandbox/runner.py)
+      # talks to the host's Docker daemon over its socket, which is NOT mounted
+      # by default; add docker-compose.sandbox.yml to enable it
+      # (Docker-outside-of-Docker). work_root is where THIS container
+      # writes job files; host_work_root is the SAME directory's path as
+      # the Docker daemon itself sees it, needed because the daemon runs
+      # outside this container and resolves `docker run -v` host paths
+      # against its own filesystem, not this container's. On Docker
+      # Desktop that is the Windows host path of the bind mount below -
+      # set it per-deployment; sandbox_status() still reports correctly
+      # (available/unavailable) either way, but a fuzz job's input/crash
+      # files won't actually reach the daemon without this set correctly.
+      SIORF_SANDBOX_WORK_ROOT: /app/storage/sandbox
+      SIORF_SANDBOX_HOST_WORK_ROOT: ${SIORF_SANDBOX_HOST_WORK_ROOT:-}
+      # Same Docker-outside-of-Docker path-mapping need as the binary-analysis sandbox above, for the Phase 6 / 4D
+      # execution engine (siorf/purpleops/execution/engine.py): this container writes job/work files under
+      # work_root, but the host Docker daemon resolves `docker run -v` host paths against ITS OWN filesystem, not
+      # this container's - so host_work_root must be the SAME bind-mounted directory's path as the daemon sees it
+      # (on Docker Desktop: the Windows host path backing the bind mount below). Leaving host_work_root unset still
+      # lets ExecutionEngine.status() report availability correctly, but a sandboxed validation's result will not
+      # actually reach this container until it is set per-deployment.
+      SIORF_EXECUTION_SANDBOX_WORK_ROOT: /app/storage/purple_execution
+      SIORF_EXECUTION_SANDBOX_HOST_WORK_ROOT: ${SIORF_EXECUTION_SANDBOX_HOST_WORK_ROOT:-}
+      SIORF_RED_TEAM_LAB_ROOT: /opt/siorf-red-team-lab
+      # Agent fleet certificate authority. In production it is never generated implicitly:
+      # place agent_ca_key.pem and agent_ca_cert.pem in AGENT_CA_DIR (inside the api_storage
+      # volume by default), or set AGENT_CA_ALLOW_GENERATE=true for the first bootstrap only.
+      AGENT_CA_DIR: ${AGENT_CA_DIR:-/app/storage/keys}
+      AGENT_CA_ALLOW_GENERATE: ${AGENT_CA_ALLOW_GENERATE:-false}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-1}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-qwen/qwen-2.5-coder-32b-instruct}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      OPENROUTER_TIMEOUT: ${OPENROUTER_TIMEOUT:-45}
+      OPENROUTER_MAX_FINDINGS: ${OPENROUTER_MAX_FINDINGS:-20}
+      OPENROUTER_SITE_URL: ${OPENROUTER_SITE_URL:-https://${FRONTEND_PUBLIC_DOMAIN}}
+      OPENROUTER_APP_TITLE: ${OPENROUTER_APP_TITLE:-Anaveshak}
+      NVD_API_KEY: ${NVD_API_KEY:-}
+      NVD_SYNC_ENABLED: ${NVD_SYNC_ENABLED:-false}
+      SIORF_FEED_INTEL_SYNC_ENABLED: ${SIORF_FEED_INTEL_SYNC_ENABLED:-false}
+      SIORF_FEED_INTEL_AUTO_SYNC: ${SIORF_FEED_INTEL_AUTO_SYNC:-false}
+      SIORF_FEED_NVD_RECENT_ENABLED: ${SIORF_FEED_NVD_RECENT_ENABLED:-false}
+      SIORF_FEED_OSV_ALL_ENABLED: ${SIORF_FEED_OSV_ALL_ENABLED:-false}
+      EXPLOITDB_SYNC_ENABLED: ${EXPLOITDB_SYNC_ENABLED:-false}
+      EXPLOITDB_AUTO_SYNC: ${EXPLOITDB_AUTO_SYNC:-false}
+      EXPLOITDB_REMOTE_URL: ${EXPLOITDB_REMOTE_URL:-https://gitlab.com/exploit-database/exploitdb.git}
+      # OOB live listeners (off unless SIORF_OOB_LIVE_LISTENERS_ENABLED=true).
+      # Host ports below must be reachable from scan targets (firewall + DNS NS
+      # delegation for DNS canaries). See docs/client-ready/deployment-guide.md.
+      SIORF_OOB_LIVE_LISTENERS_ENABLED: ${SIORF_OOB_LIVE_LISTENERS_ENABLED:-false}
+      SIORF_OOB_HTTP_HOST: ${SIORF_OOB_HTTP_HOST:-0.0.0.0}
+      SIORF_OOB_HTTP_PORT: ${SIORF_OOB_HTTP_PORT:-8888}
+      SIORF_OOB_DNS_HOST: ${SIORF_OOB_DNS_HOST:-0.0.0.0}
+      SIORF_OOB_DNS_PORT: ${SIORF_OOB_DNS_PORT:-15353}
+      SIORF_OOB_DNS_SUFFIX: ${SIORF_OOB_DNS_SUFFIX:-oob.local}
+      SIORF_OOB_DNS_ANSWER_IP: ${SIORF_OOB_DNS_ANSWER_IP:-127.0.0.1}
+      SIORF_OOB_SMTP_HOST: ${SIORF_OOB_SMTP_HOST:-0.0.0.0}
+      SIORF_OOB_SMTP_PORT: ${SIORF_OOB_SMTP_PORT:-2525}
+      SIORF_OOB_LDAP_HOST: ${SIORF_OOB_LDAP_HOST:-0.0.0.0}
+      SIORF_OOB_LDAP_PORT: ${SIORF_OOB_LDAP_PORT:-3890}
+      SIORF_OOB_STORAGE_PATH: ${SIORF_OOB_STORAGE_PATH:-storage/oob_collaborator.jsonl}
+      SIORF_INTERACTSH_SERVER_URL: ${SIORF_INTERACTSH_SERVER_URL:-}
+      # Isolated runners (docs/sandbox-runners.md): job exchange directories.
+      SIORF_SANDBOX_CODEQL_DIR: /var/lib/siorf-sandbox/codeql
+      SIORF_SANDBOX_POC_DIR: /var/lib/siorf-sandbox/poc
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      # Loopback only: public traffic goes through Traefik (TLS) or a host nginx.
+      - "${API_BIND_ADDRESS:-127.0.0.1}:${API_PROD_HOST_PORT:-8010}:8000"
+      # OOB callback listeners (publish when SIORF_OOB_LIVE_LISTENERS_ENABLED=true):
+      #   8888/tcp  HTTP canaries
+      #   15353/udp DNS canaries (SIORF_OOB_DNS_PORT)
+      #   2525/tcp  SMTP canaries
+      #   3890/tcp  LDAP/JNDI canaries
+      - "${SIORF_OOB_HTTP_PORT:-8888}:${SIORF_OOB_HTTP_PORT:-8888}"
+      - "${SIORF_OOB_DNS_PORT:-15353}:${SIORF_OOB_DNS_PORT:-15353}/udp"
+      - "${SIORF_OOB_SMTP_PORT:-2525}:${SIORF_OOB_SMTP_PORT:-2525}"
+      - "${SIORF_OOB_LDAP_PORT:-3890}:${SIORF_OOB_LDAP_PORT:-3890}"
+    volumes:
+      - codeql_inbox:/var/lib/siorf-sandbox/codeql/inbox
+      - codeql_outbox:/var/lib/siorf-sandbox/codeql/outbox
+      - poc_inbox:/var/lib/siorf-sandbox/poc/inbox
+      - poc_outbox:/var/lib/siorf-sandbox/poc/outbox
+      - api_storage:/app/storage
+      - ./logs:/app/logs
+      - ./red_team:/opt/siorf-red-team-lab:ro
+      - ./storage/sandbox:/app/storage/sandbox
+      - ./storage/purple_execution:/app/storage/purple_execution
+      # No Docker socket here on purpose: write access to it is root on the
+      # host. Opt in with: -f docker-compose.prod.yml -f docker-compose.sandbox.yml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.siorf-api.rule=Host(`${API_PUBLIC_DOMAIN}`)"
+      - "traefik.http.routers.siorf-api.entrypoints=websecure"
+      - "traefik.http.routers.siorf-api.tls=true"
+      - "traefik.http.routers.siorf-api.tls.certresolver=${TRAEFIK_CERT_RESOLVER}"
+      - "traefik.http.services.siorf-api.loadbalancer.server.port=8000"
+    healthcheck:
+      # Readiness (database + orchestrator), not the static /health liveness reply.
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5).read()\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Optional dedicated scan workers:
+  #   SIORF_QUEUE_EMBEDDED_WORKER=false docker compose --profile workers up -d --scale worker=2
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles:
+      - workers
+    command: ["worker"]
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ENVIRONMENT: production
+      DATABASE_TYPE: postgresql
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://default:${REDIS_PASSWORD}@redis:6379/0
+      STORAGE_PATH: /app/storage/uploads
+      SCAN_LOCALHOST_HOST: ${SCAN_LOCALHOST_HOST:-host.docker.internal}
+      SIORF_SANDBOX_CODEQL_DIR: /var/lib/siorf-sandbox/codeql
+      SIORF_SANDBOX_POC_DIR: /var/lib/siorf-sandbox/poc
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - codeql_inbox:/var/lib/siorf-sandbox/codeql/inbox
+      - codeql_outbox:/var/lib/siorf-sandbox/codeql/outbox
+      - poc_inbox:/var/lib/siorf-sandbox/poc/inbox
+      - poc_outbox:/var/lib/siorf-sandbox/poc/outbox
+      - api_storage:/app/storage
+      - ./logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # The image healthcheck probes the HTTP API, which a worker does not serve.
+    healthcheck:
+      disable: true
+    stop_grace_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL}
+        API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
+        NEXT_PUBLIC_API_DIRECT: ${NEXT_PUBLIC_API_DIRECT:-false}
+    container_name: siorf-frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL}
+      NEXT_PUBLIC_API_DIRECT: ${NEXT_PUBLIC_API_DIRECT:-false}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:-127.0.0.1}:${FRONTEND_HOST_PORT:-3000}:3000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.siorf-frontend.rule=Host(`${FRONTEND_PUBLIC_DOMAIN}`)"
+      - "traefik.http.routers.siorf-frontend.entrypoints=websecure"
+      - "traefik.http.routers.siorf-frontend.tls=true"
+      - "traefik.http.routers.siorf-frontend.tls.certresolver=${TRAEFIK_CERT_RESOLVER}"
+      - "traefik.http.services.siorf-frontend.loadbalancer.server.port=3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ---- Isolated runners (docs/sandbox-runners.md). No env_file and no secrets. ----
+  # Builds uploaded C/C++, Java, C#, Go (and other) projects for CodeQL. No network.
+  # Exits after every job; the restart policy starts a clean instance.
+  codeql-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: sandbox-runner
+    image: anaveshak-sandbox-runner:latest
+    restart: always
+    network_mode: none
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${SIORF_CODEQL_RUNNER_MEMORY:-8g}
+    memswap_limit: ${SIORF_CODEQL_RUNNER_MEMORY:-8g}
+    cpus: ${SIORF_CODEQL_RUNNER_CPUS:-4}
+    pids_limit: 2048
+    environment:
+      SIORF_SANDBOX_KIND: codeql
+      SIORF_SAST_CODEQL_RAM_MB: ${SIORF_SAST_CODEQL_RAM_MB:-}
+      SIORF_SAST_CODEQL_THREADS: ${SIORF_SAST_CODEQL_THREADS:-0}
+    tmpfs:
+      - /work:exec,mode=0700,uid=10001,gid=10001,size=${SIORF_CODEQL_RUNNER_WORK_SIZE:-4g}
+      - /tmp:exec,mode=1777,size=1g
+      - /home/anaveshak:exec,mode=0700,uid=10001,gid=10001,size=1g
+    volumes:
+      - codeql_inbox:/exchange/inbox:ro
+      - codeql_outbox:/exchange/outbox
+
+  # Runs PoC scripts (opt-in: --profile poc). Its network is internal; the only way
+  # out is poc-egress, which admits the authorised target of the running job.
+  poc-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: sandbox-runner
+    image: anaveshak-sandbox-runner:latest
+    profiles: [poc]
+    restart: always
+    networks: [poc_internal]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1
+    pids_limit: 256
+    environment:
+      SIORF_SANDBOX_KIND: poc
+      SIORF_POC_PROXY: http://poc-egress:3128
+    tmpfs:
+      - /work:exec,mode=0700,uid=10001,gid=10001,size=256m
+      - /tmp:exec,mode=1777,size=128m
+      - /home/anaveshak:mode=0700,uid=10001,gid=10001,size=16m
+    volumes:
+      - poc_inbox:/exchange/inbox:ro
+      - poc_outbox:/exchange/outbox
+    depends_on:
+      - poc-egress
+
+  poc-egress:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: sandbox-runner
+    image: anaveshak-sandbox-runner:latest
+    profiles: [poc]
+    restart: always
+    entrypoint: ["python", "-I", "-m", "sandbox_runner.egress_proxy"]
+    networks: [poc_internal, poc_egress]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    environment:
+      # Comma-separated CIDRs of private targets PoCs may reach (empty = public only).
+      SIORF_POC_EGRESS_ALLOWED_PRIVATE_NETWORKS: ${SIORF_POC_EGRESS_ALLOWED_PRIVATE_NETWORKS:-}
+    volumes:
+      - poc_inbox:/exchange/inbox:ro
+
+networks:
+  # No external connectivity; only Traefik and the socket proxy are attached.
+  socket_proxy:
+    internal: true
+  # No route out and no host address on the bridge: only poc-egress is reachable.
+  poc_internal:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  poc_egress: {}
+
+volumes:
+  postgres_data_v15:
+  redis_data:
+  api_storage:
+  traefik_letsencrypt:
+  # Runner exchange: size-capped tmpfs shared between the API and one runner.
+  codeql_inbox:
+    driver_opts: {type: tmpfs, device: tmpfs, o: "size=512m,uid=10001,gid=10001,mode=0700"}
+  codeql_outbox:
+    driver_opts: {type: tmpfs, device: tmpfs, o: "size=256m,uid=10001,gid=10001,mode=0700"}
+  poc_inbox:
+    driver_opts: {type: tmpfs, device: tmpfs, o: "size=32m,uid=10001,gid=10001,mode=0700"}
+  poc_outbox:
+    driver_opts: {type: tmpfs, device: tmpfs, o: "size=32m,uid=10001,gid=10001,mode=0700"}

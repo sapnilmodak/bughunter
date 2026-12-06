@@ -1,0 +1,43 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Anaveshak"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "xss",
+          "level": "warning",
+          "message": {
+            "text": "Reflected XSS benchmark case"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://owasp-benchmark.local/BenchmarkTest00002?BenchmarkTest00002=x"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "vulnerability": "xss",
+            "endpoint": "http://owasp-benchmark.local/BenchmarkTest00002?BenchmarkTest00002=x",
+            "parameter": "BenchmarkTest00002",
+            "severity": "medium",
+            "confidence": 0.86,
+            "confidence_tier": "behavioral",
+            "evidence": {
+              "confidence_tier": "behavioral",
+              "request_replayed": true,
+              "reflection_score": 0.88
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

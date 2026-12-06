@@ -1,0 +1,121 @@
+{
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "cpus": 8,
+    "sqlite": "3.46.1",
+    "note": "single process, Docker container on a developer laptop; SQLite file DB unless stated; no network latency to the object store beyond the Docker bridge"
+  },
+  "measurements": {
+    "ingest_small_local_sqlite": {
+      "artifacts": 300,
+      "artifact_bytes": 4000,
+      "seconds": 38.76,
+      "artifacts_per_s": 7.7,
+      "per_artifact_ms": 129.2,
+      "includes": "blob write + read-back hash + 4 custody events + signed manifest + DB rows"
+    },
+    "verify_all_local_sqlite": {
+      "artifacts": 300,
+      "seconds": 8.07,
+      "artifacts_per_s": 37.2,
+      "by_status": {
+        "STORAGE_POLICY_UNVERIFIED": 300
+      },
+      "note": "each verification re-hashes blobs, verifies manifest signature, writes a custody event + verification row"
+    },
+    "custody_append_latency_sqlite": {
+      "appends": 500,
+      "p50_ms": 7.52,
+      "p95_ms": 40.48,
+      "max_ms": 333.91,
+      "chain_length_at_end": 2000
+    },
+    "checkpoint_create_anchor_dir": {
+      "ms": 56.9,
+      "custody_chain_len": 2000
+    },
+    "checkpoint_verify": {
+      "ms": 46.9,
+      "status": "VERIFIED",
+      "custody_chain_len": 2000
+    },
+    "ingest_40MB_local": {
+      "seconds": 3.15,
+      "MB_per_s": 12.7,
+      "python_heap_peak_MB": 40.0,
+      "maxrss_growth_MB": 40.0,
+      "limitation": "the API reads the upload fully (EVIDENCE_MAX_BYTES cap) and the S3 put is a single PutObject: memory is O(artifact), not O(chunk); only EXPORT is streamed blob-by-blob"
+    },
+    "verify_40MB_local": {
+      "seconds": 0.58,
+      "status": "STORAGE_POLICY_UNVERIFIED"
+    },
+    "journal_events_written_vm_chain": {
+      "events": 2000,
+      "seconds": 81.76,
+      "per_event_ms": 40.88
+    },
+    "journal_load_verify_merge": {
+      "events": 2015,
+      "ms": 55.7
+    },
+    "replay_full_reconstruction": {
+      "events": 2015,
+      "ms": 39.7,
+      "deterministic": true,
+      "note": "includes a second fold to prove determinism"
+    },
+    "replay_with_snapshot_at_90pct": {
+      "ms": 17.7,
+      "snapshot_used": true,
+      "same_digest": true
+    },
+    "journal_reload_avg": {
+      "ms": 37.3,
+      "note": "every replay call re-reads and re-verifies the chains; there is no cache"
+    },
+    "export_100_artifacts": {
+      "artifacts": 100,
+      "seconds": 4.81,
+      "artifacts_per_s": 20.8,
+      "zip_MB": 0.09,
+      "status": "done",
+      "includes": "per-artifact integrity verification + signed package + offline self-verification"
+    },
+    "offline_package_verification": {
+      "seconds": 0.017,
+      "ok": true
+    },
+    "path_evidence_40_steps_200_links": {
+      "ms": 50.2,
+      "steps": 40
+    },
+    "custody_append_latency_postgres15": {
+      "appends": 300,
+      "p50_ms": 3.81,
+      "p95_ms": 9.41,
+      "max_ms": 28.08,
+      "note": "PostgreSQL 15 in a sibling container on the Docker bridge"
+    },
+    "ingest_small_postgres15": {
+      "artifacts": 100,
+      "seconds": 4.12,
+      "artifacts_per_s": 24.3
+    },
+    "ingest_small_object_lock_s3": {
+      "artifacts": 100,
+      "seconds": 13.07,
+      "artifacts_per_s": 7.7,
+      "backend": "rustfs (S3-compatible, Object Lock COMPLIANCE) on the Docker bridge"
+    },
+    "verify_all_object_lock_s3": {
+      "artifacts": 100,
+      "seconds": 3.11,
+      "artifacts_per_s": 32.1,
+      "by_status": {
+        "VERIFIED": 100
+      }
+    }
+  }
+}

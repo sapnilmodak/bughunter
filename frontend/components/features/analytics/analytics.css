@@ -1,0 +1,46 @@
+/* Analytics views and dashboard widgets. Theme tokens only, so both themes follow. */
+.an2-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 5px 12px; border-radius: 7px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.an2-btn:hover:not(:disabled) { border-color: rgb(var(--c-accent) / 0.6); }
+.an2-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.an2-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.an2-btn-danger { color: var(--red); border-color: rgb(var(--c-red) / 0.4); }
+.an2-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.an2-control { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 11.5px; color: var(--muted); }
+.content-inner .an2-control select,
+.content-inner .an2-control input:not([type='checkbox']) { height: 34px; min-width: 180px; max-width: 100%; padding: 0 10px; font-size: 13px; }
+.an2-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.an2-details { margin-top: 10px; }
+.an2-details > summary { cursor: pointer; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.ov-table td.an2-wrap { overflow-wrap: anywhere; }
+.an2-bars { display: grid; gap: 8px; }
+.an2-bar-row { display: grid; grid-template-columns: minmax(90px, 34%) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
+.an2-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.an2-bar-row .n { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.an2-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; font-size: 12px; color: var(--text-2); text-transform: capitalize; }
+.an2-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; }
+.an2-columns { display: flex; align-items: stretch; gap: 2px; border-bottom: 1px solid var(--border-strong); }
+.an2-col { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; padding: 0; border: 0; background: transparent; cursor: default; }
+.an2-col:hover, .an2-col:focus-visible { background: rgb(var(--c-accent) / 0.08); }
+.an2-stack { display: flex; flex-direction: column-reverse; gap: 1px; width: 100%; max-width: 28px; overflow: hidden; border-radius: 4px 4px 0 0; }
+.an2-stack > i { display: block; flex-basis: 0; min-height: 0; }
+.an2-axis { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.an2-readout { min-height: 18px; margin-top: 6px; font-size: 12px; color: var(--text-2); }
+.an2-scroll { max-width: 100%; overflow-x: auto; }
+.content-inner table.an2-heat { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+.content-inner table.an2-heat th { padding: 4px 6px; font-weight: 500; color: var(--muted); text-align: left; text-transform: none; background: transparent; }
+.an2-heat th span { display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.content-inner table.an2-heat td { min-width: 44px; height: 30px; padding: 2px 6px; text-align: center; border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
+.an2-flow { display: block; width: 100%; min-width: 640px; height: auto; }
+.an2-flow-head { display: flex; justify-content: space-between; min-width: 640px; margin-bottom: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.an2-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow: auto; }
+.an2-tag { max-width: 100%; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+
+/* Dashboard widget grid: 12 columns on wide screens, stacked on narrow ones. */
+.an2-widgets { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.an2-widgets > * { grid-column: span var(--span, 4); min-width: 0; }
+@media (max-width: 1100px) { .an2-widgets > * { grid-column: span 12; } }
+.an2-list { display: grid; gap: 8px; }
+.an2-list-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.an2-list-row .grow { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.an2-list-row small { display: block; color: var(--muted); font-size: 11.5px; }
+.an2-stat { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }

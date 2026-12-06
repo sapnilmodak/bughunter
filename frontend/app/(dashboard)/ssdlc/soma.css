@@ -1,0 +1,113 @@
+/* ──────────────────────────────────────────────────────────────
+   SOMA UDF skin for the Release Assurance (Secure SDLC) workspace.
+   Same neon vocabulary as the scan pipelines page: gradient brand,
+   travelling dots, glass gradient-border cards, floating icons and
+   pill tabs. Colours come from the app theme tokens, so it follows
+   light and dark. Scoped under .sdl-root so nothing leaks out.
+   ────────────────────────────────────────────────────────────── */
+.sdl-root {
+  --tone-violet: #a855f7;
+  --tone-sky: #22d3ee;
+  --tone-teal: #2dd4bf;
+  --tone-blue: #6366f1;
+  --tone-pink: #f472b6;
+  --tone-amber: #fbbf24;
+  --tone-green: #4ade80;
+  --tone: var(--tone-teal);
+}
+.sdl-root:lang(ja) { font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif; line-break: strict; }
+.sdl-root [data-tone='violet'] { --tone: var(--tone-violet); }
+.sdl-root [data-tone='sky'] { --tone: var(--tone-sky); }
+.sdl-root [data-tone='teal'] { --tone: var(--tone-teal); }
+.sdl-root [data-tone='blue'] { --tone: var(--tone-blue); }
+.sdl-root [data-tone='pink'] { --tone: var(--tone-pink); }
+.sdl-root [data-tone='amber'] { --tone: var(--tone-amber); }
+.sdl-root [data-tone='green'] { --tone: var(--tone-green); }
+
+/* ---------- travelling dots + comet (hero, journey) ---------- */
+.sdl-root path.sdl-dots { fill: none; stroke: var(--tone, var(--tone-teal)); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.1 13; opacity: 0.85; animation: sdl-march 0.9s linear infinite; }
+.sdl-comet { fill: var(--tone, var(--tone-teal)); filter: drop-shadow(0 0 7px var(--tone, var(--tone-teal))); }
+
+/* ---------- brand ---------- */
+.sdl-brand { display: inline-flex; align-items: center; gap: 12px; }
+.sdl-brand img { width: 44px; height: 44px; border-radius: 13px; box-shadow: 0 6px 20px rgb(232 99 60 / 0.45); }
+.sdl-brand strong { display: block; font-size: 22px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.1; background: linear-gradient(90deg, #fb923c, var(--tone-pink), var(--tone-violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sdl-brand small { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.sdl-by { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.sdl-by .hm-logo svg, .sdl-by svg { display: block; }
+
+/* ---------- hero ---------- */
+.sdl-hero { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 28px; background: radial-gradient(520px 260px at 12% 0%, rgb(168 85 247 / 0.28), transparent 70%), radial-gradient(520px 280px at 88% 100%, rgb(34 211 238 / 0.24), transparent 70%), radial-gradient(420px 240px at 50% 55%, rgb(251 146 60 / 0.18), transparent 70%), var(--surface); padding: 18px 22px 16px; animation: sdl-pop 0.4s ease both; }
+.sdl-hero-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.sdl-hero-art { display: block; width: 100%; height: auto; margin: 4px 0 2px; }
+.sdl-core-ring { fill: var(--surface); stroke: var(--border-strong); stroke-width: 2; }
+.sdl-core-spin { fill: none; stroke: #fb923c; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 70 320; transform-origin: 450px 130px; animation: sdl-spin 3.2s linear infinite; filter: drop-shadow(0 0 10px #fb923c); }
+.sdl-chip rect { fill: color-mix(in srgb, var(--tone) 18%, var(--surface)); stroke: var(--tone); stroke-width: 2; }
+.sdl-chip circle { fill: var(--tone); }
+.sdl-chip text { fill: var(--text); font-size: 16px; font-weight: 800; }
+.sdl-phase rect { fill: color-mix(in srgb, var(--tone) 16%, var(--surface)); stroke: var(--tone); stroke-width: 2; }
+.sdl-phase text { fill: var(--text); font-size: 15px; font-weight: 700; }
+.sdl-phase .sdl-phase-num { fill: var(--tone); }
+.sdl-phase .sdl-phase-num-t { fill: #06101a; font-size: 13px; font-weight: 800; }
+
+/* hero facts under the art */
+.sdl-facts { display: grid; gap: 12px; }
+.sdl-sevchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sdl-sevchip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface-2) 70%, transparent); padding: 4px 12px; font-size: 13px; color: var(--text-2); }
+.sdl-sevchip b { color: var(--text); font-variant-numeric: tabular-nums; }
+.sdl-sevchip i { width: 9px; height: 9px; border-radius: 999px; }
+.sdl-blockers { border: 1px solid var(--red); border-radius: 16px; background: var(--red-soft); padding: 14px 16px; }
+.sdl-blockers p { font-size: 14px; font-weight: 700; color: var(--red); }
+.sdl-blockers ul { margin-top: 6px; padding-left: 18px; list-style: disc; font-size: 13px; line-height: 1.6; color: var(--text-2); }
+.sdl-exception { font-size: 13px; color: var(--amber); }
+
+/* ---------- pill tabs ---------- */
+.sdl-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); padding: 4px; }
+.sdl-tabs button { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 700; color: var(--text-2); transition: background 0.18s, color 0.18s, transform 0.18s; }
+.sdl-tabs button:hover:not([aria-selected='true']) { color: var(--text); transform: translateY(-1px); }
+.sdl-tabs button[aria-selected='true'] { background: linear-gradient(120deg, var(--accent), var(--tone-sky)); color: #04121a; box-shadow: 0 8px 22px rgb(20 184 166 / 0.35); }
+.sdl-tabs .sdl-tab-count { border-radius: 999px; background: color-mix(in srgb, var(--surface-2) 80%, transparent); padding: 0 7px; font-size: 12px; }
+.sdl-tabs button[aria-selected='true'] .sdl-tab-count { background: rgb(4 18 26 / 0.18); }
+
+/* ---------- lifecycle journey ---------- */
+.sdl-journey { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; }
+.sdl-stop { flex: 1 1 0; min-width: 150px; position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; border: 2px solid transparent; border-radius: 24px; padding: 18px 14px; text-align: center; cursor: pointer; background: linear-gradient(170deg, color-mix(in srgb, var(--tone) 16%, var(--surface)), var(--surface) 55%) padding-box, linear-gradient(150deg, var(--tone), transparent 50%, color-mix(in srgb, var(--tone) 70%, transparent)) border-box; box-shadow: 0 14px 34px color-mix(in srgb, var(--tone) 16%, transparent); transition: transform 0.22s cubic-bezier(0.34, 1.6, 0.64, 1), box-shadow 0.22s; animation: sdl-pop 0.35s ease both; }
+.sdl-stop:hover, .sdl-stop:focus-visible { transform: translateY(-4px); box-shadow: 0 20px 44px color-mix(in srgb, var(--tone) 32%, transparent); }
+.sdl-stop[aria-current='step'] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 45%, transparent), 0 18px 40px color-mix(in srgb, var(--tone) 30%, transparent); }
+.sdl-stop[data-outcome='passed'] { background: linear-gradient(var(--green-soft), var(--green-soft)) padding-box, linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(150deg, var(--green), var(--green)) border-box; }
+.sdl-stop[data-outcome='failed'] { background: linear-gradient(var(--red-soft), var(--red-soft)) padding-box, linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(150deg, var(--red), var(--red)) border-box; }
+.sdl-stop-num { position: absolute; top: 12px; left: 14px; display: grid; width: 26px; height: 26px; place-items: center; border-radius: 999px; background: var(--tone); font-size: 13px; font-weight: 800; color: #06101a; }
+.sdl-stop-icon { display: grid; width: 60px; height: 60px; place-items: center; border-radius: 20px; background: linear-gradient(140deg, var(--tone), color-mix(in srgb, var(--tone) 55%, #0b1020)); color: #fff; box-shadow: 0 10px 26px color-mix(in srgb, var(--tone) 45%, transparent); animation: sdl-float 3.4s ease-in-out infinite; }
+.sdl-stop-icon svg { width: 28px; height: 28px; }
+.sdl-stop[data-outcome='passed'] .sdl-stop-icon { background: linear-gradient(140deg, var(--green), color-mix(in srgb, var(--green) 55%, #0b1020)); box-shadow: 0 10px 26px color-mix(in srgb, var(--green) 45%, transparent); }
+.sdl-stop[data-outcome='failed'] .sdl-stop-icon { background: linear-gradient(140deg, var(--red), color-mix(in srgb, var(--red) 55%, #0b1020)); box-shadow: 0 10px 26px color-mix(in srgb, var(--red) 45%, transparent); }
+.sdl-stop-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.sdl-stop-name { font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.sdl-stop-meter { width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: var(--border); }
+.sdl-stop-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--tone); transition: width 0.5s ease; }
+.sdl-stop[data-outcome='passed'] .sdl-stop-meter > span { background: var(--green); }
+.sdl-stop-ratio { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.sdl-stop[data-outcome='passed'] .sdl-stop-ratio { color: var(--green); }
+.sdl-link { flex: 0 0 auto; align-self: center; position: relative; display: grid; place-items: center; width: 44px; }
+.sdl-link svg { width: 100%; height: auto; overflow: visible; }
+
+/* ---------- glass neon skin on the console panels ---------- */
+.sdl-root .console-panel { border: 1px solid transparent; border-radius: 22px; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(150deg, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 10%, transparent) 45%, color-mix(in srgb, var(--tone-sky) 45%, transparent)) border-box; box-shadow: 0 16px 40px rgb(0 0 0 / 0.22); animation: sdl-pop 0.34s ease both; }
+.sdl-root .console-panel:hover { box-shadow: 0 22px 52px rgb(0 0 0 / 0.3); }
+
+/* ---------- animation ---------- */
+@keyframes sdl-march { to { stroke-dashoffset: -26; } }
+@keyframes sdl-spin { to { transform: rotate(360deg); } }
+@keyframes sdl-pop { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes sdl-float { 50% { transform: translateY(-6px); } }
+
+@media (max-width: 900px) {
+  .sdl-journey { flex-direction: column; }
+  .sdl-stop { width: 100%; }
+  .sdl-link { width: 44px; height: 40px; transform: rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sdl-root *, .sdl-root *::before { animation: none !important; transition: none !important; }
+  .sdl-root path.sdl-dots, .sdl-core-spin { animation: none !important; }
+  .sdl-comet { display: none; }
+}

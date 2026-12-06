@@ -1,0 +1,40 @@
+{
+  "pack": "anaveshak-baseline", "pack_version": 1, "imported_note": "Curated by the ANAVESHAK maintainers; reviewed in the repository (git history is the review record). Mappings to ATT&CK/CWE are references, not claims that every finding of that class is exploitable. NOT validated against labelled incident data.",
+  "weakness_classes": {
+    "rce": [77, 78, 94, 95, 96, 98, 502, 917, 1336],
+    "sqli": [89],
+    "ssrf": [918],
+    "path_traversal": [22, 23, 36],
+    "auth_bypass": [287, 306, 862, 863]
+  },
+  "rules": [
+    {"rule_id": "r-vuln-rce-exec", "version": 1, "name": "Remote code execution weakness yields code execution on the affected asset", "technique_ids": ["T1190"], "cwe_classes": ["rce"],
+     "from_state": "reach", "to_state": "exec", "applies": {"min_severity": "medium", "finding_categories": ["web_vulnerability", "vulnerable_dependency", "vulnerable_service", "code_weakness", "misconfiguration"]},
+     "prerequisites": ["finding_active", "finding_verified", "asset_reachable"], "description": "A finding classified (by CWE) as a code-execution weakness on a reachable asset can give code execution in the affected component's context. The finding must be active; an unconfirmed finding makes the step conditional.",
+     "evidence_requirements": ["finding evidence with intact integrity", "reachability observation or relationship"], "mitigation": ["patch or upgrade the affected component", "reduce exposure of the asset"], "sources": [{"name": "MITRE ATT&CK", "ref": "T1190", "version": "v15"}, {"name": "CWE", "ref": "CWE-77/78/94/95/96/98/502/917/1336", "version": "4.14"}]},
+    {"rule_id": "r-vuln-known-exploited-exec", "version": 1, "name": "Vulnerability with known public exploitation or exploit code may give code execution", "technique_ids": ["T1190"], "cwe_classes": [],
+     "from_state": "reach", "to_state": "exec", "applies": {"min_severity": "high", "requires_exploit_intel": true, "finding_categories": ["vulnerable_dependency", "vulnerable_service", "web_vulnerability"]},
+     "prerequisites": ["finding_active", "finding_verified", "asset_reachable", "exploit_applicability"], "description": "A CVE present in the platform's exploit intelligence (KEV-sourced rows or Exploit-DB) raises plausibility, but applicability to the deployed version/configuration is unproven, so the step stays conditional.",
+     "evidence_requirements": ["finding with CVE reference", "exploit intelligence record"], "mitigation": ["patch or upgrade", "apply vendor mitigation"], "sources": [{"name": "CISA KEV / Exploit-DB (as imported into ANAVESHAK)", "ref": "cve_templates, exploitdb_cve_map", "version": "local import"}]},
+    {"rule_id": "r-vuln-sqli-data", "version": 1, "name": "SQL injection yields data access on the affected asset", "technique_ids": ["T1190"], "cwe_classes": ["sqli"],
+     "from_state": "reach", "to_state": "data_access", "applies": {"min_severity": "medium", "finding_categories": ["web_vulnerability", "vulnerable_dependency", "code_weakness"]},
+     "prerequisites": ["finding_active", "finding_verified", "asset_reachable"], "description": "SQL injection can expose data reachable by the application's database account; it is not modelled as code execution.",
+     "evidence_requirements": ["finding evidence"], "mitigation": ["parameterise queries", "least-privilege database account"], "sources": [{"name": "CWE", "ref": "CWE-89", "version": "4.14"}]},
+    {"rule_id": "r-vuln-ssrf-identity", "version": 1, "name": "SSRF may expose the workload identity's credentials", "technique_ids": ["T1552.005"], "cwe_classes": ["ssrf"],
+     "from_state": "reach", "to_state": "identity_context", "applies": {"min_severity": "medium", "finding_categories": ["web_vulnerability", "vulnerable_dependency", "code_weakness"]},
+     "prerequisites": ["finding_active", "finding_verified", "asset_reachable", "metadata_service_reachable"], "description": "Server-side request forgery can reach a cloud metadata endpoint and obtain the credentials of the identity the workload runs as, but only if the metadata service is reachable and unprotected, which is not collected.",
+     "evidence_requirements": ["finding evidence", "metadata service configuration (not collected)"], "mitigation": ["enforce IMDSv2 / disable metadata access", "fix the SSRF"], "sources": [{"name": "MITRE ATT&CK", "ref": "T1552.005", "version": "v15"}, {"name": "CWE", "ref": "CWE-918", "version": "4.14"}]},
+    {"rule_id": "r-workload-identity-pivot", "version": 1, "name": "Code execution in a workload gives access to the identity it runs as", "technique_ids": ["T1078.004", "T1552.007"], "cwe_classes": [],
+     "from_state": "exec", "to_state": "identity_context", "applies": {"relationship": "RUNS_AS"},
+     "prerequisites": ["workload_credentials_accessible"], "description": "A process that runs as a service identity can usually obtain that identity's credentials (mounted token, instance metadata), but this depends on configuration; it is never assumed to be automatic.",
+     "evidence_requirements": ["RUNS_AS relationship", "credential delivery configuration"], "mitigation": ["disable automatic token mounting", "scope the identity to least privilege"], "sources": [{"name": "MITRE ATT&CK", "ref": "T1078.004 / T1552.007", "version": "v15"}]},
+    {"rule_id": "r-network-reach", "version": 1, "name": "Observed network connectivity extends reach", "technique_ids": ["T1021"], "cwe_classes": [],
+     "from_state": "reach", "to_state": "reach", "applies": {"relationships": ["CONNECTS_TO", "COMMUNICATES_WITH", "DEPLOYED_ON", "HOSTS"]},
+     "prerequisites": ["connectivity_observed"], "description": "Network presence propagates along observed connectivity. Reach is not access: it only means traffic could be attempted.",
+     "evidence_requirements": ["relationship observation"], "mitigation": ["segment the network", "restrict service exposure"], "sources": [{"name": "MITRE ATT&CK", "ref": "T1021", "version": "v15"}]},
+    {"rule_id": "r-identity-chain", "version": 1, "name": "Identity relationships extend access (Phase 2 identity graph)", "technique_ids": ["T1078", "T1098", "T1548"], "cwe_classes": [],
+     "from_state": "identity_context", "to_state": "identity_context", "applies": {"relationships": ["MEMBER_OF", "ASSIGNED_ROLE", "CAN_ASSUME_ROLE", "CAN_IMPERSONATE", "CAN_MODIFY", "RUNS_AS"]},
+     "prerequisites": ["identity_edge_authorised"], "description": "Group membership, role assignment, assume-role, impersonation and permission-modification relationships computed by the Phase 2 identity engine from collected configuration.",
+     "evidence_requirements": ["Phase 2 relationship evidence"], "mitigation": ["remove unnecessary membership/trust/permissions"], "sources": [{"name": "MITRE ATT&CK", "ref": "T1078/T1098/T1548", "version": "v15"}, {"name": "ANAVESHAK Phase 2 identity engine", "ref": "siorf/identity/analysis.py", "version": "phase2"}]}
+  ]
+}

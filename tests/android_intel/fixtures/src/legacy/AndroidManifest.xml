@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.legacy"
+    android:versionCode="1"
+    android:versionName="0.9">
+
+    <uses-sdk android:minSdkVersion="14" android:targetSdkVersion="16" />
+
+    <application android:label="Legacy">
+        <!-- targetSdk 16: providers are exported unless they say otherwise. -->
+        <provider android:name=".DefaultProvider" android:authorities="com.example.legacy.default" />
+        <provider android:name=".ClosedProvider" android:authorities="com.example.legacy.closed"
+            android:exported="false" />
+    </application>
+</manifest>

@@ -1,0 +1,146 @@
+[
+  {
+    "scenario_id": "library-web-app-authz-drill",
+    "name": "Web app authorization drill",
+    "source": "library",
+    "description": "Repeatable purple-team exercise for broken-access-control and session handling against an authorized web target.",
+    "tags": ["web", "authz", "owasp"],
+    "phases": [
+      {
+        "phase_id": "w1-recon",
+        "title": "Surface mapping",
+        "mitre_tactic_id": "TA0043",
+        "mitre_technique_id": "T1595",
+        "recommended_analysis_profile": "quick",
+        "description": "Inventory auth-gated endpoints and role boundaries from discovery evidence.",
+        "execution_kind": "recon"
+      },
+      {
+        "phase_id": "w2-authz",
+        "title": "Authorization retest",
+        "mitre_tactic_id": "TA0001",
+        "mitre_technique_id": "T1190",
+        "recommended_analysis_profile": "exploitability",
+        "description": "Safe replay of authorized role sessions against high-value endpoints.",
+        "execution_kind": "exploit_poc"
+      },
+      {
+        "phase_id": "w3-detect",
+        "title": "Detection evidence pack",
+        "mitre_tactic_id": "TA0007",
+        "mitre_technique_id": "T1087",
+        "recommended_analysis_profile": "deep",
+        "description": "Collect request/response proof and alert coverage notes for blue team review.",
+        "execution_kind": "manual"
+      }
+    ]
+  },
+  {
+    "scenario_id": "library-native-memory-corruption",
+    "name": "Native memory-corruption exercise",
+    "source": "library",
+    "description": "Binary-focused purple drill linking static findings to debugger/adapter evidence packs.",
+    "tags": ["binary", "memory", "gdb"],
+    "phases": [
+      {
+        "phase_id": "n1-static",
+        "title": "Static triage",
+        "mitre_tactic_id": "TA0002",
+        "mitre_technique_id": "T1203",
+        "recommended_analysis_profile": "exploitability",
+        "description": "Attach binary analysis for overflow/format-string candidates.",
+        "execution_kind": "manual"
+      },
+      {
+        "phase_id": "n2-debug",
+        "title": "Debugger corroboration",
+        "mitre_tactic_id": "TA0002",
+        "mitre_technique_id": "T1204",
+        "recommended_analysis_profile": "deep",
+        "description": "Use gdb/lldb bridge when available to corroborate crash sites.",
+        "execution_kind": "manual"
+      },
+      {
+        "phase_id": "n3-poc",
+        "title": "Controlled PoC packaging",
+        "mitre_tactic_id": "TA0040",
+        "mitre_technique_id": "T1499",
+        "recommended_analysis_profile": "exploitability",
+        "description": "Package evidence-backed PoC notes for the authorized lab target only.",
+        "execution_kind": "exploit_poc"
+      }
+    ]
+  },
+  {
+    "scenario_id": "library-mobile-runtime-hooks",
+    "name": "Mobile runtime hook drill",
+    "source": "library",
+    "description": "Static-plus-dynamic mobile exercise. Dynamic Frida steps require SIORF_MOBILE_DYNAMIC_ENABLED.",
+    "tags": ["mobile", "frida", "android"],
+    "phases": [
+      {
+        "phase_id": "m1-static",
+        "title": "APK/IPA static scan",
+        "mitre_tactic_id": "TA0007",
+        "mitre_technique_id": "T1426",
+        "recommended_analysis_profile": "mobile",
+        "description": "Permissions, exported components, and transport posture from static analysis.",
+        "execution_kind": "manual"
+      },
+      {
+        "phase_id": "m2-dynamic",
+        "title": "Optional Frida device listing",
+        "mitre_tactic_id": "TA0002",
+        "mitre_technique_id": "T1402",
+        "recommended_analysis_profile": "mobile",
+        "description": "List/attach only when SIORF_MOBILE_DYNAMIC_ENABLED and Frida are present.",
+        "execution_kind": "manual"
+      },
+      {
+        "phase_id": "m3-evidence",
+        "title": "Evidence pack",
+        "mitre_tactic_id": "TA0009",
+        "mitre_technique_id": "T1005",
+        "recommended_analysis_profile": "deep",
+        "description": "Bundle static findings with any dynamic device evidence for purple review.",
+        "execution_kind": "manual"
+      }
+    ]
+  },
+  {
+    "scenario_id": "library-cloud-misconfig-response",
+    "name": "Cloud misconfiguration response",
+    "source": "library",
+    "description": "CSPM-oriented purple exercise for public exposure and identity misconfiguration response.",
+    "tags": ["cloud", "cspm", "identity"],
+    "phases": [
+      {
+        "phase_id": "c1-discover",
+        "title": "Exposure discovery",
+        "mitre_tactic_id": "TA0043",
+        "mitre_technique_id": "T1580",
+        "recommended_analysis_profile": "quick",
+        "description": "Identify publicly exposed storage/compute findings from CSPM evidence.",
+        "execution_kind": "recon"
+      },
+      {
+        "phase_id": "c2-identity",
+        "title": "Identity & privilege review",
+        "mitre_tactic_id": "TA0004",
+        "mitre_technique_id": "T1078",
+        "recommended_analysis_profile": "deep",
+        "description": "Correlate over-privileged roles with reachable resources.",
+        "execution_kind": "manual"
+      },
+      {
+        "phase_id": "c3-response",
+        "title": "Detection & response notes",
+        "mitre_tactic_id": "TA0005",
+        "mitre_technique_id": "T1562",
+        "recommended_analysis_profile": "deep",
+        "description": "Document expected alerts and containment steps for the blue team.",
+        "execution_kind": "manual"
+      }
+    ]
+  }
+]

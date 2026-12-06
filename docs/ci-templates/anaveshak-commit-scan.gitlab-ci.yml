@@ -1,0 +1,35 @@
+# Anaveshak per-commit scan for GitLab CI (developer-private, NO MR comment).
+#
+# Include this in your .gitlab-ci.yml:
+#   include:
+#     - local: 'docs/ci-templates/anaveshak-commit-scan.gitlab-ci.yml'
+#
+# Set these as CI/CD variables (Settings > CI/CD > Variables), masked:
+#   ANAVESHAK_API_URL, ANAVESHAK_USER, ANAVESHAK_PASS, ANAVESHAK_WORKSPACE_ID
+# Optional: ANAVESHAK_FAIL_ON = blocked (default) | review | never
+#
+# Findings reach ONLY the developer: the job log (which the pusher sees),
+# the downloadable artifacts, and GitLab's Security tab (via the SAST report).
+# Nothing is posted onto the merge request.
+
+anaveshak_commit_scan:
+  stage: test
+  image: alpine:3.20
+  rules:
+    # Run on branch pushes. NOT on merge-request pipelines -> no MR surface.
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  before_script:
+    - apk add --no-cache bash curl jq zip >/dev/null
+  script:
+    - bash docs/ci-templates/anaveshak-scan.sh
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - anaveshak-report/anaveshak-report.xlsx
+      - anaveshak-report/anaveshak.sarif
+      - anaveshak-report/anaveshak-result.json
+    reports:
+      # Shows findings in the pipeline's Security tab for the committer,
+      # without writing a public MR note.
+      sast: anaveshak-report/anaveshak.sarif

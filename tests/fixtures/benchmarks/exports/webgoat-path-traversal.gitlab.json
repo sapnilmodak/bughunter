@@ -1,0 +1,22 @@
+{
+  "version": "15.0.0",
+  "vulnerabilities": [
+    {
+      "id": "webgoat-path-traversal-profile-upload",
+      "category": "directory_traversal",
+      "name": "Path traversal in profile upload",
+      "message": "Path traversal proof reached file boundary",
+      "severity": "High",
+      "confidence": 0.89,
+      "location": {
+        "url": "http://webgoat.local/WebGoat/PathTraversal/profile-upload?filename=../../etc/passwd",
+        "param": "filename"
+      },
+      "evidence": {
+        "confidence_tier": "multi_metric",
+        "differential_gap": 0.61,
+        "status_changed": true
+      }
+    }
+  ]
+}

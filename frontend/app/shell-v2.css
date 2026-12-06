@@ -1,0 +1,545 @@
+/* ─────────────────────────────────────────────────────────────
+   ANAVESHAK console — shell v2 ("floating workspace")
+   Loaded LAST. Replaces the neon/glow command-center chrome with a
+   calm, flat, high-contrast workspace: floating sidebar + topbar cards
+   over a dot-grid canvas, crisp hairline panels, quiet stat tiles.
+   Everything is token-driven, so dark and light both follow.
+   Pure CSS overrides — page markup is untouched.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --shell-gap: 12px;
+  --shell-radius: 18px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 72px;
+  --topbar-h: 58px;
+  --hair: rgb(var(--c-veil) / 0.07);
+  --hair-strong: rgb(var(--c-veil) / 0.14);
+  --card: rgb(var(--c-surface));
+  --card-2: rgb(var(--c-surface-2));
+  --dot: rgb(var(--c-veil) / 0.07);
+}
+:root[data-theme='light'],
+:root.light,
+:root[data-theme='formal'] {
+  --hair: rgb(var(--c-veil) / 0.1);
+  --hair-strong: rgb(var(--c-veil) / 0.2);
+  --dot: rgb(var(--c-veil) / 0.09);
+}
+
+/* ── Canvas ───────────────────────────────────────────────── */
+html,
+body {
+  background: var(--bg);
+}
+.shell {
+  padding: var(--shell-gap);
+  gap: var(--shell-gap);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+/* ── Sidebar: floating card ───────────────────────────────── */
+.shell > .sidebar {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: var(--shell-radius);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: none;
+}
+.drawer-nav.sidebar,
+.drawer-nav {
+  border-radius: 0 var(--shell-radius) var(--shell-radius) 0;
+}
+.brand {
+  height: var(--topbar-h);
+  padding: 0 16px;
+  background: none;
+  border-bottom: 1px solid var(--hair);
+}
+.brand-name {
+  text-shadow: none;
+  letter-spacing: 0.1em;
+}
+.nav-search {
+  padding: 12px 12px 0;
+}
+.nav-scroll {
+  padding: 8px 10px 14px;
+}
+.nav-group {
+  margin-top: 10px;
+}
+.nav-group-label {
+  padding: 6px 10px 4px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  opacity: 0.9;
+}
+.nav-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 0;
+  font-size: 13.25px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition: background 0.12s, color 0.12s;
+}
+.nav-item svg {
+  opacity: 0.6;
+  filter: none;
+}
+.nav-item:hover {
+  background: var(--hair);
+  color: var(--text);
+  border: 0;
+}
+.nav-item:hover svg {
+  opacity: 0.95;
+  color: var(--text);
+}
+.nav-item.active {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  border: 0;
+  box-shadow: none;
+}
+.nav-item.active svg {
+  color: var(--bg);
+  opacity: 1;
+  filter: none;
+}
+.nav-item.active::before {
+  display: none;
+}
+.nav-item.sub {
+  margin-left: 14px;
+  padding: 5px 10px 5px 22px;
+  border-left: 1px solid var(--hair-strong);
+  border-radius: 0 8px 8px 0;
+  background: none;
+  color: var(--muted);
+}
+.nav-item.sub:hover {
+  background: var(--hair);
+}
+.nav-item.sub.active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-left-color: var(--accent);
+  box-shadow: none;
+}
+.nav-tag {
+  background: var(--hair);
+  color: var(--muted);
+}
+.nav-item.active .nav-tag {
+  background: rgb(var(--c-bg) / 0.18);
+  color: var(--bg);
+}
+.side-foot {
+  border-top: 1px solid var(--hair);
+  background: none;
+}
+.shell.collapsed .nav-item.active {
+  border-radius: 12px;
+}
+
+/* ── Topbar: floating card ────────────────────────────────── */
+.main {
+  gap: var(--shell-gap);
+}
+.topbar {
+  position: static;
+  height: var(--topbar-h);
+  padding: 0 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--shell-radius);
+  background: var(--card);
+  backdrop-filter: none;
+  box-shadow: var(--shadow-sm);
+}
+.search-trigger {
+  background: var(--bg);
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  padding: 8px 14px;
+  min-width: 340px;
+  box-shadow: none;
+}
+.search-trigger:hover {
+  border-color: var(--hair-strong);
+  box-shadow: none;
+}
+.avatar {
+  box-shadow: none;
+}
+
+/* ── Content well: its own scrolling card-less canvas ─────── */
+.content {
+  padding: 4px 6px 48px 2px;
+  background: none;
+  scrollbar-gutter: stable;
+}
+.content-inner {
+  max-width: 1640px;
+}
+
+/* ── Page header: eyebrow crumbs, big title, hairline ─────── */
+.console-header {
+  align-items: flex-end;
+  padding: 6px 2px 16px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--hair);
+}
+.console-crumbs {
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.console-crumb-sep {
+  color: var(--muted);
+  opacity: 0.5;
+}
+.console-title-rail {
+  display: none;
+}
+.console-title-icon {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.console-title {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.console-subtitle {
+  margin: 8px 0 0;
+  max-width: 78ch;
+  line-height: 1.55;
+}
+.console-pills {
+  margin: 12px 0 0;
+}
+/* Long status pills wrap instead of pushing the page wider than the viewport. */
+.console-header-main {
+  max-width: 100%;
+}
+.console-pill {
+  white-space: normal;
+  max-width: 100%;
+  line-height: 1.35;
+}
+/* The header is followed by page content; give raw (non-kit) h1s the same weight. */
+.content-inner h1.font-heading {
+  padding-left: 0;
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.content-inner h1.font-heading::before {
+  display: none;
+}
+
+/* ── Panels: flat, crisp, no glow ─────────────────────────── */
+.console-panel,
+html .glass {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+}
+.console-panel::after {
+  display: none;
+}
+.console-panel::before {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  border-radius: 16px 16px 0 0;
+  opacity: 0.9;
+}
+.console-panel-head {
+  padding: 16px 20px 0;
+}
+.console-panel-body {
+  padding: 16px 20px 20px;
+}
+.console-panel-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+.console-panel-icon {
+  color: var(--muted);
+}
+/* Long panel subtitles sit on their own line under the title instead of squeezing beside it. */
+.console-panel-title-wrap {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.console-panel-title-wrap .console-panel-subtitle {
+  flex-basis: 100%;
+  margin: 0;
+}
+html .glass-hover:hover {
+  background: var(--card-2);
+  border-color: var(--hair-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* ── Stat tiles: quiet numbers, a single dot of color ─────── */
+.console-tile {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  padding: 16px 18px 14px;
+}
+.console-tile-rail {
+  left: 18px;
+  top: 18px;
+  bottom: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  opacity: 1;
+}
+.console-tile-label {
+  padding-left: 14px;
+  font-size: 11.5px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+}
+.console-tile-value {
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.console-tile-btn:hover {
+  background: var(--card-2);
+  border-color: var(--hair-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ── Controls ─────────────────────────────────────────────── */
+.btn {
+  height: 36px;
+  border-radius: 10px;
+}
+.btn-primary,
+.btn-primary:hover {
+  box-shadow: none;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+.input:focus,
+.select:focus {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--accent);
+}
+.console-seg {
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--hair);
+}
+.console-seg-btn {
+  border-radius: 9px;
+}
+.console-seg-btn.is-active {
+  background: var(--text);
+  color: var(--bg);
+}
+.cc-rail-tab {
+  border-radius: 10px;
+  background: var(--card);
+  border-color: var(--hair);
+}
+.cc-rail-tab:hover {
+  border-color: var(--hair-strong);
+}
+.cc-rail-tab-on {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  box-shadow: none;
+}
+.cc-rail-tab-on:hover {
+  color: var(--bg);
+  border-color: var(--text);
+}
+.cc-rail-tab-on .cc-rail-badge {
+  background: rgb(var(--c-bg) / 0.2);
+  color: var(--bg);
+}
+.cc-arc-item-on {
+  box-shadow: none;
+}
+.cc-list li {
+  background: var(--card);
+  border-color: var(--hair);
+}
+
+/* ── Tables ───────────────────────────────────────────────── */
+.content-inner table thead th {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid var(--hair-strong);
+}
+.content-inner table tbody td {
+  border-bottom: 1px solid var(--hair);
+}
+.content-inner table tbody tr:hover {
+  background: var(--hair);
+}
+
+/* ── Form controls: one shape everywhere (beats per-page utility classes) ── */
+.content-inner input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+.content-inner select,
+.content-inner textarea {
+  border-radius: 10px;
+  border: 1px solid var(--hair-strong);
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 13.5px;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.content-inner input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+.content-inner select {
+  min-height: 38px;
+}
+.content-inner input::placeholder,
+.content-inner textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+.content-inner input:focus,
+.content-inner select:focus,
+.content-inner textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.content-inner input[type='checkbox'],
+.content-inner input[type='radio'] {
+  accent-color: var(--accent);
+}
+.content-inner label {
+  letter-spacing: 0.005em;
+}
+
+/* ── Badges & pills: compact rounded-rect chips, not capsules ── */
+.badge,
+.console-pill {
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+.badge {
+  height: 22px;
+  padding: 0 8px;
+  letter-spacing: 0.01em;
+}
+.console-pill {
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+
+/* ── Code / JSON blocks: readable, bounded, never a raw dump ── */
+.content-inner pre {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  background: var(--bg);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  padding: 12px 14px;
+  max-height: 360px;
+  overflow: auto;
+  color: var(--text-2);
+}
+.content-inner code:not(pre code) {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--hair);
+}
+
+/* ── Tables: sticky tinted header, tabular numerals, calm rows ── */
+.content-inner table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.content-inner table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card-2);
+  text-align: left;
+  white-space: nowrap;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.content-inner table tbody td {
+  vertical-align: middle;
+}
+.content-inner table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ── Hero flow visuals: quieter glow so data leads, not decoration ── */
+.cc-flow {
+  opacity: 0.85;
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .console-panel-head {
+    flex-wrap: wrap;
+  }
+  .console-panel-aside {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 1023px) {
+  .shell {
+    padding: 8px;
+    gap: 8px;
+  }
+  .main {
+    gap: 8px;
+  }
+  .topbar {
+    border-radius: 14px;
+  }
+  .console-title {
+    font-size: 24px;
+  }
+  .search-trigger {
+    min-width: 0;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-tile-btn:hover {
+    transform: none;
+  }
+}

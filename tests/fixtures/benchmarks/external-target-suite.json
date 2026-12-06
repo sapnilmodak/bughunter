@@ -1,0 +1,91 @@
+{
+  "name": "phase4-external-target-expanded-suite",
+  "version": "2026.07",
+  "description": "Deterministic labels for OWASP Benchmark, Juice Shop, DVWA/WebGoat-style targets and client negative-control apps.",
+  "cases": [
+    {
+      "case_id": "owasp-benchmark-sqli-00001",
+      "target": "http://owasp-benchmark.local/BenchmarkTest00001",
+      "benchmark_target": "OWASP Benchmark",
+      "expected": [
+        {
+          "vulnerability": "sql_injection",
+          "endpoint": "/BenchmarkTest00001",
+          "parameter": "BenchmarkTest00001",
+          "severity": "high"
+        }
+      ],
+      "findings_path": "exports/owasp-benchmark-sqli.json"
+    },
+    {
+      "case_id": "owasp-benchmark-xss-00002",
+      "target": "http://owasp-benchmark.local/BenchmarkTest00002",
+      "benchmark_target": "OWASP Benchmark",
+      "expected": [
+        {
+          "vulnerability": "reflected_xss",
+          "endpoint": "/BenchmarkTest00002",
+          "parameter": "BenchmarkTest00002",
+          "severity": "medium"
+        }
+      ],
+      "findings_path": "exports/owasp-benchmark-xss.sarif.json"
+    },
+    {
+      "case_id": "juice-shop-search-xss",
+      "target": "http://juice-shop.local/rest/products/search?q=<script>",
+      "benchmark_target": "OWASP Juice Shop",
+      "expected": [
+        {
+          "vulnerability": "reflected_xss",
+          "endpoint": "/rest/products/search",
+          "parameter": "q",
+          "severity": "high"
+        }
+      ],
+      "findings_path": "exports/juice-shop-search.json"
+    },
+    {
+      "case_id": "dvwa-sqli-low",
+      "target": "http://dvwa.local/vulnerabilities/sqli/?id=1&Submit=Submit",
+      "benchmark_target": "DVWA",
+      "expected": [
+        {
+          "vulnerability": "sql_injection",
+          "endpoint": "/vulnerabilities/sqli/",
+          "parameter": "id",
+          "severity": "high"
+        }
+      ],
+      "findings_path": "exports/dvwa-sqli.json"
+    },
+    {
+      "case_id": "webgoat-path-traversal",
+      "target": "http://webgoat.local/WebGoat/PathTraversal/profile-upload",
+      "benchmark_target": "WebGoat",
+      "expected": [
+        {
+          "vulnerability": "path_traversal",
+          "endpoint": "/WebGoat/PathTraversal/profile-upload",
+          "parameter": "filename",
+          "severity": "high"
+        }
+      ],
+      "findings_path": "exports/webgoat-path-traversal.gitlab.json"
+    },
+    {
+      "case_id": "client-negative-marketing-site",
+      "target": "https://negative-control.local/search?q=hello",
+      "benchmark_target": "Client negative-control app",
+      "expected": [],
+      "findings_path": "exports/client-negative-marketing.json"
+    },
+    {
+      "case_id": "client-negative-api-health",
+      "target": "https://negative-api.local/health",
+      "benchmark_target": "Client negative-control app",
+      "expected": [],
+      "findings_path": "exports/client-negative-api.json"
+    }
+  ]
+}

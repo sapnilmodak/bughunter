@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!DOCTYPE issues [
+<!ELEMENT issues (issue*)>
+<!ATTLIST issues burpVersion CDATA "">
+<!ATTLIST issues exportTime CDATA "">
+<!ELEMENT issue (serialNumber, type, name, host, path, location, severity, confidence, issueBackground?, remediationBackground?, vulnerabilityClassifications?, issueDetail?, requestresponse*)>
+<!ELEMENT serialNumber (#PCDATA)>
+<!ELEMENT type (#PCDATA)>
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ATTLIST host ip CDATA "">
+<!ELEMENT path (#PCDATA)>
+<!ELEMENT location (#PCDATA)>
+<!ELEMENT severity (#PCDATA)>
+<!ELEMENT request (#PCDATA)>
+<!ATTLIST request method CDATA "">
+<!ATTLIST request base64 (true|false) "false">
+]>
+<!-- SYNTHETIC hand-written fixture, not real tool output -->
+<issues burpVersion="2023.1" exportTime="Mon Jan 01 00:00:00 UTC 2024">
+  <issue>
+    <serialNumber>1</serialNumber>
+    <type>2097920</type>
+    <name><![CDATA[Cross-site scripting (reflected)]]></name>
+    <host ip="192.0.2.20">https://app.example.test</host>
+    <path><![CDATA[/search]]></path>
+    <location><![CDATA[/search [q parameter]]]></location>
+    <severity>High</severity>
+    <confidence>Certain</confidence>
+    <issueBackground><![CDATA[<p>XSS background &amp; context.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Encode output.</p>]]></remediationBackground>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79: XSS</a></li></ul>]]></vulnerabilityClassifications>
+    <issueDetail><![CDATA[The <b>q</b> parameter is reflected.]]></issueDetail>
+    <requestresponse>
+      <request method="GET" base64="true"><![CDATA[R0VUIC9zZWFyY2g/cT14IEhUVFAvMS4xDQpIb3N0OiBhcHAuZXhhbXBsZS50ZXN0DQpBdXRob3JpemF0aW9uOiBCZWFyZXIgVE9LRU5WQUxVRTEyMw0KQ29va2llOiBzaWQ9Q09PS0lFVkFMVUU0NTYNCg0K]]></request>
+      <response base64="true"><![CDATA[SFRUUC8xLjEgMjAwIE9LDQpTZXQtQ29va2llOiBzaWQ9TkVXQ09PS0lFNzg5DQoNCjxodG1sPng8L2h0bWw+]]></response>
+      <responseRedirected>false</responseRedirected>
+    </requestresponse>
+  </issue>
+  <issue>
+    <type>5244416</type>
+    <name>Example information issue</name>
+    <host ip="192.0.2.20">https://app.example.test</host>
+    <path>/</path>
+    <location>/</location>
+    <severity>Information</severity>
+    <requestresponse><request base64="true">!!!not base64!!!</request></requestresponse>
+  </issue>
+  <issue>
+    <type>1</type>
+    <name>Dismissed issue</name>
+    <host>https://app.example.test</host>
+    <path>/</path>
+    <severity>False positive</severity>
+  </issue>
+</issues>

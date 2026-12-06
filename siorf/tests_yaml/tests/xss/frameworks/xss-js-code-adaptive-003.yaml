@@ -1,0 +1,110 @@
+test:
+  id: "xss-js-code-adaptive-003"
+  name: "Intelligent JavaScript Code Context - Adaptive - 003"
+  description: "Adaptive JavaScript Code Context detection with intelligent payload generation, unlimited mutation depth, real-time context inference, and no hardcoded values."
+  version: "2.0"
+  family: "xss"
+  subtype: "js-code"
+  priority: "P0"
+  resource_cost: "high"
+  safe_mode: true
+  tags: ["xss", "js_code", "adaptive", "learning"]
+
+target:
+  endpoint: "*"
+  method: ["GET", "POST", "PUT", "PATCH"]
+  parameters: ["*"]
+  content_types: ["text/html", "text/css", "application/json", "*"]
+  auth_required: "auto"
+
+payload:
+  generator: "xss-auto"
+  context: "auto"
+  adaptive_context_inference: true
+  encoding: "adaptive"
+  mutation:
+    enabled: true
+    strategy: "intelligent"
+    max_iterations: "dynamic"
+    depth: "unlimited"
+    diversity: "high"
+
+  waf_bypass:
+    enabled: true
+    auto_detect: true
+    adaptive: true
+    techniques: "all"
+    randomization: true
+  framework_detection:
+    enabled: true
+    auto_adapt: true
+  
+
+detection:
+  mode: "multi-metric-intelligent"
+  metrics:
+    - "reflection"
+    - "structural-diff"
+    - "signature"
+    - "js_execution"
+    - "code_injection"
+  thresholds:
+    mode: "adaptive"
+    initial: 0.7
+    min_confidence: 0.7
+    learning: true
+    metric_weights:
+            reflection: 0.25
+      structural_diff: 0.15
+      signature: 0.2
+      js_execution: 0.3
+      code_injection: 0.1
+  baseline:
+    samples: "dynamic"
+    collection: "intelligent"
+    variance_analysis: true
+  multi_metric:
+    required: 2
+    combination: "intelligent"
+  
+
+exploitation:
+  enabled: true
+  validation:
+    mode: "comprehensive"
+    reflection: "auto"
+    js_execution: "auto"
+    code_injection: "auto"
+    dom_execution_sandbox: true
+  poc:
+    generate: true
+    verify: true
+    formats: ["curl", "python", "http", "javascript"]
+    depth: "unlimited"
+    include_dom_snapshot: true
+    
+  
+
+learning:
+  enabled: true
+  pattern_recognition: true
+  cross_application: true
+  adaptive_thresholds: true
+  payload_scoring: "ml-lite"
+  success_pattern_replication: true
+  
+
+fuzzing:
+  strategy: "intelligent"
+  depth: "unlimited"
+  coverage: "maximize"
+  adaptive: true
+  branching_logic: true
+  
+
+reporting:
+  severity: "auto"
+  category: "xss"
+  confidence: "calculated"
+  impact_analysis: true
+  include_attack_flow: true

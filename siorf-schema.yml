@@ -1,0 +1,95 @@
+# SIORF YAML Schema (master) — human-readable
+# Top-level keys and meaning for each test YAML
+
+id:                 # unique id, e.g. xss-reflected-html-adaptive-v1
+name:               # human-friendly name
+family:             # e.g. xss, sqli, ssrf, idor, file-upload, template, xxe, auth, api, command, business-logic, waf
+subfamily:          # optional more specific class
+priority:           # P0,P1,P2,P3 (P0 = highest)
+description:        # short description of goal & approach
+
+target:
+  scope:
+    - host:         # host or domain pattern (can be wildcard)
+      path_match:   # path glob or regex
+      methods:      # list of HTTP methods to test, or ["*"]
+  parameter_match:   # patterns (e.g. ["id","*id","url","*"]) or ["*"] for all
+  content_types:     # allowed response content-types, or ["*"]
+
+preparation:
+  baseline_requests:  # integer - number of baseline samples
+  auth_flow:          # optional block (login URL, creds placeholder, csrf token rules)
+  stateful: true|false
+
+payloads:
+  generator:
+    type:             # e.g. "xss-adaptive", "sqli-adaptive", "ssrf-adaptive", "polyglot", "template-ssti"
+    template_id:      # optional internal template reference
+    context_aware: true|false
+    encodings:        # ordered list of encoders to try
+      - "raw"
+      - "url"
+      - "html"
+      - "double-url"
+    mutation:
+      enabled: true|false
+      depth: 1         # mutation depth for combinatorial mutators
+    adaptive:
+      enabled: true|false
+      expansion_limit: 50   # max generated payloads per param
+
+execution:
+  rate_limit_per_host:    # e.g. "5/s" or numeric requests/sec
+  parallel: true|false
+  safe_mode: true|false   # if true, destructive tests disabled
+  retry_on_suspicion: 1
+  timeout_seconds: 15
+
+detection:
+  methods:
+    - type: "reflection"        # exact payload reflection
+      threshold: 0.8
+    - type: "signature"         # regex list
+      patterns:
+        - "You have an error in your SQL syntax"
+    - type: "timing"            # for blind tests
+      threshold_ms: 1000
+    - type: "dom-diff"
+      tokenization: "html5"
+      diff_threshold: 0.2
+
+validation:
+  require_count: 2             # number of independent methods required
+  require_methods:             # optional list of required detection types
+    - "reflection"
+    - "signature"
+
+exploitation:
+  enabled: true|false
+  steps:                       # high-level exploitation flow (documented)
+    - "replay_with_cookie"
+    - "union_probe"
+
+reporting:
+  evidence:
+    include_request: true
+    include_response: true
+    include_diff: true
+    include_screenshots: false
+  remediation_template: "generic_sql_injection"
+
+meta:
+  created_by: "researcher-name"
+  created_on: "YYYY-MM-DD"
+  tags: ["waf-bypass","high-risk"]
+  resource_cost: "low|medium|high"
+  checksum: "sha256:..."
+
+hackerone:
+  enabled: true|false
+  in_scope_required: true|false
+  rate_limit: "3/s"  # HackerOne max: 3 requests/second
+  auto_stop_on_sensitive_data: true|false
+  report_format: "hackerone"
+  contact_support_on_out_of_scope: true|false
+

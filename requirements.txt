@@ -1,0 +1,146 @@
+# ANAVESHAK - Security Testing Framework
+# Requirements file - Production pinned versions
+
+# Core dependencies
+# Note: asyncio and typing are built-in Python modules
+
+# HTTP client (required)
+aiohttp==3.9.1
+aiofiles==23.2.1  # Async file operations
+# Starlette 0.27 (via FastAPI 0.104) TestClient passes `app=` to httpx; use 0.27.x until FastAPI/Starlette upgrade.
+httpx==0.27.2
+
+# YAML parsing
+PyYAML==6.0.1
+
+# TOML parsing (pyproject.toml, used by SCA manifest parser) - tomllib is
+# stdlib on Python 3.11+; tomli is the identical-API backport for 3.8-3.10.
+tomli==2.0.1; python_version < "3.11"
+
+# Web framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+websockets==12.0
+jinja2==3.1.2
+python-multipart==0.0.6
+strawberry-graphql==0.211.0  # For GraphQL support (fixes warning)
+
+# Authentication & Security
+python-jose[cryptography]==3.3.0  # JWT tokens
+argon2-cffi==23.1.0  # Password hashing (more secure than bcrypt)
+bcrypt==4.0.1  # passlib-compatible bcrypt backend
+# Direct pin (previously only pulled in transitively via
+# python-jose[cryptography]'s extra) - siorf/utils/credential_crypto.py uses
+# cryptography.fernet.Fernet directly to encrypt auto-auth scan credentials
+# at rest, so the crypto backend must not be left to whatever version
+# python-jose happens to resolve. Matches the version the Dockerfile already
+# pins explicitly (see Dockerfile's post-requirements pip install step).
+cryptography==41.0.7
+
+# SAML 2.0 service provider (siorf/api/auth/saml.py). XML signatures are verified by
+# xmlsec1 only. The xmlsec and lxml wheels each bundle libxml2 and the two copies
+# must match, so upgrade these two pins together and re-run the SAML tests.
+python3-saml==1.16.0
+xmlsec==1.3.17
+lxml==6.0.2
+
+# Database
+asyncpg==0.29.0  # PostgreSQL async driver
+psycopg2-binary==2.9.9  # PostgreSQL sync driver (required by Alembic for migrations)
+sqlalchemy==2.0.23  # SQLAlchemy ORM (required by Alembic)
+alembic==1.12.1  # Database migrations
+
+# Scheduling
+croniter==2.0.1  # Cron expression parsing for scheduled scans
+aiosmtplib==3.0.2  # Email notifications (siorf/api/services/notification_service.py)
+
+# Caching (optional but recommended)
+redis==5.0.1  # Redis for rate limiting and caching
+
+# Monitoring & Observability
+prometheus-client==0.19.0  # Prometheus metrics
+structlog==23.2.0  # Structured logging
+psutil==5.9.6  # System and process utilities (for memory monitoring)
+
+# Machine Learning (for ML pattern recognition)
+scikit-learn==1.3.2  # ML models for anomaly detection and pattern recognition
+fastembed==0.8.0  # local ONNX sentence embeddings for SaaS threat-model MITRE technique semantic matching (offline, no external API)
+
+# Binary Analysis
+setuptools==70.0.0  # Provides pkg_resources required by capstone 5.x under Python 3.12
+unicorn==2.0.1.post1  # CPU emulator framework
+capstone==5.0.1  # Disassembly framework
+pefile==2023.2.7  # PE file parser
+pyelftools==0.30  # ELF file parser
+python-magic==0.4.27  # File type identification using libmagic
+pwntools==4.12.0  # PoC/exploit helpers used by binary-analysis endpoints
+
+# HTML/JS parsing
+# html5lib>=1.1
+# js2py>=0.74  # For JavaScript parsing (optional)
+
+# Testing tools are not production dependencies: see requirements-dev.txt.
+
+# Development tools
+# black>=23.0.0
+# flake8>=6.0.0
+# mypy>=1.5.0
+
+# PDF Generation
+reportlab==4.0.7
+openpyxl==3.1.5
+
+# Passive scanning / MITM proxy tool (siorf/tools/proxy.py) - handles TLS
+# interception (CA cert generation/mkcert-style leaf signing) so traffic
+# between a browser and the target can be captured without a hand-rolled
+# CONNECT-tunnel + cert-signing implementation.
+mitmproxy==10.1.5
+
+# Runtime posture scanners (siorf/scanner_modules) - read-only clients for
+# kubernetes-runtime, docker-runtime, and active-directory-ldap modules.
+docker==7.1.0  # Docker Engine API client
+kubernetes==30.1.0  # Kubernetes API client
+ldap3==2.9.1  # Pure-Python LDAP client (no system libldap dependency)
+
+# Credentialed SSH evidence collection + SSH default-credential check
+# (siorf/scanner_modules - credentialed-infrastructure module). Only ever
+# runs the fixed, hardcoded read-only inventory commands in
+# siorf/scanner_modules/_ssh_collector.py - never accepts an arbitrary
+# command from scan config.
+paramiko==5.0.0
+
+# GitHub issue/PR integration (siorf/integrations/github.py) - used by
+# GenAI auto-remediation (siorf/remediation/) to propose an LLM-generated
+# fix as a pull request. Every PR is opened for human review, never
+# auto-merged.
+PyGithub==2.10.0
+
+# Authenticated browser automation (siorf/scanner_modules) - used by the
+# authenticated-browser-dast and business-logic modules for login-flow
+# crawling and recorded-journey testing. Requires `playwright install
+# chromium` after pip install.
+playwright==1.47.0
+
+# Live AWS posture scanning (siorf/scanner_modules) - used by the
+# cloud-live-posture module. Uses the standard boto3 credential chain
+# (env vars, ~/.aws/credentials, or an assumed IAM role) - no credentials
+# are accepted directly via scan config.
+boto3==1.35.36
+
+# Real AST/dataflow SAST (siorf/scanner_modules) - used by the
+# semantic-sast module in place of the earlier regex-based SASTEngine.
+# Bundles its own rule engine; no separate CLI download required.
+semgrep==1.86.0
+# Parsers for Anaveshak's Java/JavaScript/Go data-flow analysis (siorf/sast/flow). All MIT.
+tree-sitter==0.25.2
+tree-sitter-java==0.23.5
+tree-sitter-javascript==0.25.0
+tree-sitter-typescript==0.23.2
+tree-sitter-go==0.25.0
+
+# Symbolic execution / concolic testing (siorf/binary_analysis/symbolic) -
+# local constraint solver, no network dependency; safe for air-gapped
+# deployments. Used to generate concrete inputs proven to reach a specific
+# branch/crash address discovered by fuzzing, rather than only reporting
+# that a crash occurred.
+z3-solver==4.13.0.0

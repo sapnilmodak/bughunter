@@ -1,0 +1,108 @@
+# HackerOne Bug Bounty Integration Configuration
+#
+# IMPORTANT: This is a template file. Update with your actual HackerOne credentials
+# before using in production. If you're not using HackerOne integration, set enabled: false
+#
+# To use this configuration:
+# 1. Set enabled: true
+# 2. Replace "your-h1-username" with your actual HackerOne username
+# 3. Update in_scope domains with your actual target domains
+# 4. Review and adjust rate limiting and restrictions as needed
+
+hackerone:
+  # Enable HackerOne integration
+  # Set to false if not using HackerOne
+  enabled: false
+  
+  # HackerOne username (required if enabled: true)
+  # Replace with your actual HackerOne username
+  username: "your-h1-username"
+  
+  # Email alias (auto-generated: username@wearehackerone.com)
+  # Update with your actual email alias
+  email_alias: "your-h1-username@wearehackerone.com"
+  
+  # Scope configuration
+  scope:
+    # In-scope domains (must be explicit - subdomains are OUT unless listed)
+    in_scope:
+      - "example.com"
+      - "api.example.com"  # Must be explicit
+      # Subdomains NOT listed are OUT of scope
+    
+    # Out-of-scope patterns
+    out_of_scope:
+      - "*.support.example.com"
+      - "customer-care.example.com"
+      - "*.vendor.example.com"
+  
+  # Rate limiting (HackerOne requirement: max 3 req/sec)
+  rate_limiting:
+    max_requests_per_second: 3
+    max_parallel_requests: 1  # Avoid aggressive scanning
+    enforce_strict: true
+  
+  # Restrictions
+  restrictions:
+    # Disable vulnerability scanner behavior
+    disable_vulnerability_scanners: true
+    
+    # Single IP only
+    single_ip_only: true
+    warn_on_ip_change: true
+    
+    # Avoid automated tools
+    avoid_automated_tools: true
+    limit_parallel_requests: true
+  
+  # Sensitive data detection
+  sensitive_data:
+    # Auto-stop on sensitive data detection
+    auto_stop_on_detection: true
+    
+    # Report immediately
+    report_immediately: true
+    
+    # Contact support
+    contact_support: true
+    support_email: "support@hackerone.com"
+  
+  # Out-of-scope detection
+  out_of_scope:
+    # Enable pattern-based detection
+    enable_detection: true
+    
+    # Flag for case-by-case review
+    flag_for_review: true
+    
+    # Contact support for out-of-scope
+    contact_support: true
+  
+  # Leaked credentials
+  leaked_credentials:
+    # NO validation (strictly forbidden)
+    validation_forbidden: true
+    
+    # Auto-report
+    auto_report: true
+    
+    # Required fields
+    require_source_link: true
+  
+  # Reporting
+  reporting:
+    # Generate HackerOne-compliant reports
+    format: "hackerone"
+    
+    # Include PoC
+    include_poc: true
+    
+    # Include evidence
+    include_evidence: true
+    
+    # Include steps to reproduce
+    include_steps: true
+    
+    # Include impact analysis
+    include_impact: true
+

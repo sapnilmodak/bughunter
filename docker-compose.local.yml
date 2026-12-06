@@ -1,0 +1,12 @@
+# Local-access overlay for the production services. It bypasses the HTTPS
+# router and exposes only the UI and API directly to the workstation.
+# These ports are added to the production ones. Keep the loopback address so an
+# entry identical to a production mapping is merged rather than bound twice.
+services:
+  api:
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frontend:
+    ports:
+      - "127.0.0.1:3000:3000"

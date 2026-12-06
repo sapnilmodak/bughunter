@@ -1,0 +1,132 @@
+{
+  "name": "phase4-web-dast-api-accuracy",
+  "version": "2026.07",
+  "cases": [
+    {
+      "case_id": "reflected-xss-positive",
+      "target": "https://app.test/search",
+      "expected": [
+        {
+          "vulnerability": "reflected_xss",
+          "endpoint": "https://app.test/search",
+          "parameter": "q",
+          "severity": "high"
+        }
+      ],
+      "findings": [
+        {
+          "vulnerability": "reflected-xss",
+          "title": "Reflected XSS",
+          "endpoint": "https://app.test/search?q=anaveshak",
+          "parameter": "q",
+          "severity": "high",
+          "confidence": 0.92,
+          "metrics": {
+            "reflection": 1.0,
+            "structural_diff": 0.41
+          },
+          "exploit_validation": {
+            "verified": true,
+            "evidence": {
+              "confidence_tier": "behavioral",
+              "request_replayed": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "encoded-output-negative",
+      "target": "https://app.test/search",
+      "expected": [],
+      "findings": [
+        {
+          "vulnerability": "reflected_xss",
+          "title": "Reflected XSS candidate",
+          "endpoint": "https://app.test/search?q=safe",
+          "parameter": "q",
+          "severity": "medium",
+          "confidence": 0.48,
+          "metrics": {
+            "reflection": 0.1
+          },
+          "evidence": {
+            "confidence_tier": "keyword_match",
+            "reflection_score": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "api-bola-positive-with-lifecycle-suppression",
+      "target": "https://api.test/orders/123",
+      "expected": [
+        {
+          "vulnerability": "bola_idor",
+          "endpoint": "/orders/123",
+          "parameter": "id",
+          "severity": "critical"
+        }
+      ],
+      "findings": [
+        {
+          "vulnerability": "bola-idor",
+          "title": "BOLA / IDOR",
+          "endpoint": "https://api.test/orders/123?debug=true",
+          "parameter": "id",
+          "severity": "critical",
+          "confidence": 0.88,
+          "evidence": {
+            "confidence_tier": "differential",
+            "status_changed": true,
+            "differential_gap": 0.67
+          }
+        },
+        {
+          "vulnerability": "missing_security_header",
+          "title": "Accepted legacy header exception",
+          "endpoint": "https://api.test/orders/123",
+          "severity": "low",
+          "confidence": 0.8,
+          "lifecycle": {
+            "status": "accepted-risk"
+          },
+          "evidence": {
+            "confidence_tier": "heuristic"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "sqli-error-positive",
+      "target": "https://app.test/items",
+      "expected": [
+        {
+          "vulnerability": "sql_injection",
+          "endpoint": "/items",
+          "parameter": "sort",
+          "severity": "high"
+        }
+      ],
+      "findings": [
+        {
+          "vulnerability": "sql-injection",
+          "title": "SQL injection error signature",
+          "endpoint": "https://app.test/items?sort='",
+          "parameter": "sort",
+          "severity": "high",
+          "confidence": 0.82,
+          "metrics": {
+            "signature": 0.92,
+            "structural_diff": 0.39
+          },
+          "evidence": {
+            "confidence_tier": "multi_metric",
+            "signature_score": 0.92,
+            "differential_gap": 0.39
+          }
+        }
+      ]
+    }
+  ]
+}

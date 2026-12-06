@@ -1,0 +1,815 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-11-19",
+  "reviewer": "Claude Code (AI-assisted code review at the project owner's request). Findings were read and traced in source; none were exploited dynamically. A human reviewer should confirm before sign-off.",
+  "verification_method": "Static code review: each item cites file/line evidence; the audit engine re-hashes every cited file on import and marks the item STALE_REVIEW if the file has changed since it was last pinned.",
+  "findings": [
+    {
+      "id": "MR-AUTH-001",
+      "title": "Refresh tokens are stored in plaintext in the refresh_tokens table",
+      "severity": "medium",
+      "component": "authentication",
+      "description": "On login the signed refresh JWT itself is inserted into refresh_tokens.token and later looked up by equality. Anyone who can read the database (backup, SQL injection elsewhere, replica access) obtains refresh tokens that are directly usable for up to REFRESH_TOKEN_EXPIRE_DAYS.",
+      "impact": "Database read access becomes account takeover for every logged-in user without knowing JWT_SECRET_KEY, contradicting the 'never store plaintext credentials' requirement.",
+      "remediation": "Store SHA-256(token) (or an HMAC) in the table and compare hashes; migrate by invalidating existing rows (users re-login) or hashing on next use.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/routers/auth.py",
+          "line_start": 130,
+          "line_end": 144,
+          "note": "refresh token inserted verbatim",
+          "reviewed_sha256": "ebce10f23a10ce91b6f26b7757d3c3d64cc068d9acac6530c08af80c93bbe92e"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/routers/auth.py",
+          "line_start": 241,
+          "line_end": 245,
+          "note": "lookup by raw token",
+          "reviewed_sha256": "ebce10f23a10ce91b6f26b7757d3c3d64cc068d9acac6530c08af80c93bbe92e"
+        }
+      ]
+    },
+    {
+      "id": "MR-AUTH-002",
+      "title": "Refresh tokens are never rotated and reuse is not detected",
+      "severity": "medium",
+      "component": "authentication",
+      "description": "POST /auth/refresh validates the refresh token, issues a new access token, and leaves the same refresh token valid. There is no rotation and no reuse detection, so a stolen refresh token stays usable for its full 7-day life alongside the legitimate one.",
+      "impact": "A stolen refresh token cannot be detected or cut off short of logout/expiry; theft is silent.",
+      "remediation": "Rotate on every refresh (delete old row, insert new), and treat presentation of an already-rotated token as theft: revoke all of that user's refresh tokens.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/routers/auth.py",
+          "line_start": 278,
+          "line_end": 301,
+          "note": "success path issues access token only",
+          "reviewed_sha256": "ebce10f23a10ce91b6f26b7757d3c3d64cc068d9acac6530c08af80c93bbe92e"
+        }
+      ]
+    },
+    {
+      "id": "MR-AUTH-003",
+      "title": "Production hardening keys off ENVIRONMENT == 'production' and defaults to 'development' (fails open)",
+      "severity": "medium",
+      "component": "authentication",
+      "description": "ENVIRONMENT defaults to 'development'. If it is unset or spelled differently (prod, Production, staging) then: the Secure cookie flag is off, a missing JWT_SECRET_KEY silently becomes a random per-process secret (tokens break across UVICORN_WORKERS>1 and on restart), and the optional dev-user path becomes reachable. Mitigations present: .env.example and docker-compose.prod.yml set production, and api.dev_user_enabled defaults to false.",
+      "impact": "A misconfigured deployment degrades silently to development security posture instead of refusing to start.",
+      "remediation": "Default to production semantics (opt IN to development), validate ENVIRONMENT against an allowed set at startup, and fail fast when JWT_SECRET_KEY is missing unless ENVIRONMENT=development is explicit.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/routers/auth.py",
+          "line_start": 146,
+          "line_end": 149,
+          "note": "is_secure only when exactly 'production'",
+          "reviewed_sha256": "ebce10f23a10ce91b6f26b7757d3c3d64cc068d9acac6530c08af80c93bbe92e"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/auth/dependencies.py",
+          "line_start": 19,
+          "line_end": 20,
+          "note": "default 'development'",
+          "reviewed_sha256": "2ed6a7030aab6a5c7fcf9eef09970956019cd738a30cc8a5e907d248155aaa7d"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/auth/jwt_handler.py",
+          "line_start": 26,
+          "line_end": 41,
+          "note": "random secret when unset and not production",
+          "reviewed_sha256": "73a8d547f35dd6359e2cf77e00f1c696a891ab64691f2ad50195055321e7fe6c"
+        }
+      ]
+    },
+    {
+      "id": "MR-AUTH-004",
+      "title": "No MFA and no account lockout or per-account throttling on login",
+      "severity": "medium",
+      "component": "authentication",
+      "description": "The login handler verifies the password and issues tokens with no failed-attempt counter, lockout, or second factor; a code search of siorf/api for lockout/MFA/TOTP terms finds only unrelated SaaS-intake text. The only brute-force control is the global rate limiter (default 200 requests/min/IP, 100/min/user), which is not login-specific.",
+      "impact": "Credential stuffing and password guessing are limited only by the global per-IP limit; distributed sources are not slowed at all.",
+      "remediation": "Add per-username failed-attempt tracking with progressive delay/lockout, a stricter login-specific rate limit, and TOTP MFA at least for the admin role.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/routers/auth.py",
+          "line_start": 112,
+          "line_end": 118,
+          "note": "password check, no attempt accounting",
+          "reviewed_sha256": "ebce10f23a10ce91b6f26b7757d3c3d64cc068d9acac6530c08af80c93bbe92e"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/middleware/rate_limit.py",
+          "line_start": 136,
+          "line_end": 137,
+          "note": "global per-user/per-IP defaults",
+          "reviewed_sha256": "425623a818226433617619042f504606bcff4c35f58da131011b13b01e4f8228"
+        }
+      ]
+    },
+    {
+      "id": "MR-AUTH-005",
+      "title": "Access-token role is trusted for its whole lifetime (no server-side active-user check)",
+      "severity": "low",
+      "component": "authentication",
+      "description": "get_current_user_dependency derives permissions from the role claim in the JWT and never consults the users table, so a deactivated or demoted user keeps their old role until the access token expires (15 minutes by default). Refresh does check the active flag.",
+      "impact": "Revocation takes up to ACCESS_TOKEN_EXPIRE_MINUTES to take effect.",
+      "remediation": "Acceptable for 15-minute tokens; if immediate revocation is required, add a token-version/denylist check on privileged routes.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/auth/dependencies.py",
+          "line_start": 90,
+          "line_end": 111,
+          "note": "no DB check of user state",
+          "reviewed_sha256": "2ed6a7030aab6a5c7fcf9eef09970956019cd738a30cc8a5e907d248155aaa7d"
+        }
+      ]
+    },
+    {
+      "id": "MR-RATE-001",
+      "title": "Rate limiter exempts the PoC, ExploitDB and authorized-targets APIs",
+      "severity": "low",
+      "component": "api-security",
+      "description": "DEFAULT_EXEMPT_PATHS excludes /api/v1/poc, /api/v1/exploitdb and /api/v1/authorized-targets (plus health/metrics) from rate limiting. The PoC endpoints are among the most sensitive in the platform.",
+      "impact": "Unthrottled calls to PoC preview/execute and to the allow-list API; mitigated by RBAC, the POC_EXECUTION_ENABLED kill switch and confirm tokens, but there is no request-rate backstop.",
+      "remediation": "Remove these prefixes from the exempt list (keep only health/ready/metrics), or give them a dedicated, stricter limit.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/middleware/rate_limit.py",
+          "line_start": 29,
+          "line_end": 37,
+          "note": "exempt list",
+          "reviewed_sha256": "425623a818226433617619042f504606bcff4c35f58da131011b13b01e4f8228"
+        }
+      ]
+    },
+    {
+      "id": "MR-SSRF-001",
+      "title": "Integration connectors call operator-supplied URLs with no destination validation (SSRF)",
+      "severity": "medium",
+      "component": "integrations",
+      "description": "connector_executor builds an HTTPClient from config URLs (webhook_url / url / endpoint) for ~20 handlers, and _generic_http accepts arbitrary method, headers and body. HTTPClient has no private-address guard. The repo already has validate_webhook_destination (https-only, all resolved addresses must be global, optional allow-list) but it is used only for SSDLC notifications. The handler result includes a response snippet.",
+      "impact": "A user able to create/test integrations (settings:update/read, admin-only today) can make the server reach internal services or cloud metadata endpoints and read part of the response.",
+      "remediation": "Apply a shared outbound-destination validator at config-save time AND at call time (to defeat DNS rebinding), with an explicit allow-list for legitimate on-prem Jira/SMTP hosts. Not auto-fixed: blocking private ranges would break self-hosted integrations, so the allow-list policy needs an owner decision.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/integrations/connector_executor.py",
+          "line_start": 85,
+          "line_end": 115,
+          "note": "Teams/Discord post to config URL",
+          "reviewed_sha256": "f4284ff76877869512187c568521287e9479860edde209e6c6ac7e10c19968d0"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/integrations/connector_executor.py",
+          "line_start": 141,
+          "line_end": 156,
+          "note": "generic HTTP: arbitrary URL/method/headers",
+          "reviewed_sha256": "f4284ff76877869512187c568521287e9479860edde209e6c6ac7e10c19968d0"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/services/ssdlc_service.py",
+          "line_start": 75,
+          "line_end": 101,
+          "note": "existing validator, used only here",
+          "reviewed_sha256": "a502339afb721cb17aebb9059baa861022f4eb7f52158b13f20c1f3914111fcc"
+        }
+      ]
+    },
+    {
+      "id": "MR-DATA-001",
+      "title": "GET /integrations/{id} returns the full stored config including secrets",
+      "severity": "low",
+      "component": "integrations",
+      "description": "The endpoint returns json.loads(config) verbatim: Jira API tokens, SMTP passwords, webhook and signing secrets. Only the admin role holds settings:read (operator, auditor and viewer role sets do not), which bounds exposure, and the list endpoint omits config.",
+      "impact": "Secrets are visible to the browser and any proxy/log capturing responses for admin users; the edit form depends on this behaviour.",
+      "remediation": "Mask secret-class keys in responses (return a 'set' boolean) and keep the preserve-on-blank update semantics already added.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/routers/integrations.py",
+          "line_start": 349,
+          "line_end": 370,
+          "note": "full config returned",
+          "reviewed_sha256": "b2f0fc11063bb0de26a286ce118a1e8cd1ddeebaf620374acd04682d10b50ffa"
+        }
+      ]
+    },
+    {
+      "id": "MR-DESER-001",
+      "title": "ML model loaded with pickle.load from a configured path",
+      "severity": "low",
+      "component": "exploit-intelligence",
+      "description": "MLPatternRecognizer._load_model unpickles models/ml_model.pkl (path from SIORF_ML_MODEL_PATH / config). No API route sets or uploads this path, so it is not remotely controllable today. Unpickling executes arbitrary code if the file is replaced.",
+      "impact": "Code execution in the API process for anyone who can write that file (shared volume, supply chain).",
+      "remediation": "Sign the model (HMAC) and verify before load, or switch to a non-executable format (e.g. skops/ONNX); keep the models directory read-only for the service user.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/core/ml_pattern_recognizer.py",
+          "line_start": 454,
+          "line_end": 456,
+          "note": "pickle.load",
+          "reviewed_sha256": "1da546003313be3b879953bc21d58719313b3857adb486d09af6447f6ee97362"
+        }
+      ]
+    },
+    {
+      "id": "MR-WS-001",
+      "title": "WebSocket endpoints take the JWT in the URL query string and trust a permissions claim when present",
+      "severity": "low",
+      "component": "authentication",
+      "description": "All seven WebSocket routes authenticate inside the handler with verify_token(token) where token is a required query parameter, then check a permission. A bearer token in a URL can be recorded in proxy/access logs and browser history. Separately, _get_permissions prefers a 'permissions' claim from the token when present, whereas the HTTP path always derives permissions from the role; tokens issued by this application carry no such claim, and tokens are signed, so this only matters if another issuer or a future change adds one.",
+      "impact": "Token exposure through logs (short-lived access token, 15 min by default) and an inconsistency between HTTP and WebSocket authorisation that could become privilege escalation if a permissions claim is ever minted.",
+      "remediation": "Send the token in the first WebSocket message or a Sec-WebSocket-Protocol subprotocol (or a one-time ticket), redact the query string in access logs, and derive permissions from the role exactly as the HTTP dependency does.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/websocket/router.py",
+          "line_start": 71,
+          "line_end": 83,
+          "note": "permissions claim preferred over role",
+          "reviewed_sha256": "05a0813db2ff50c1ac93aaf883e909fd50d743ed03d7c83d5111721c7532d768"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/websocket/router.py",
+          "line_start": 86,
+          "line_end": 107,
+          "note": "token as query parameter, verified in the handler",
+          "reviewed_sha256": "05a0813db2ff50c1ac93aaf883e909fd50d743ed03d7c83d5111721c7532d768"
+        }
+      ]
+    },
+    {
+      "id": "MR-PT-001",
+      "title": "A Purple Team phase left 'running' by a restart can never be re-executed",
+      "severity": "medium",
+      "component": "purple-team",
+      "description": "Phase execution runs in an in-process asyncio task. start_phase_execution rejects a phase whose execution_status is already 'running', and update_phase only ever writes the manual 'status' field, never execution_status. There is no startup recovery. After a crash/restart mid-run the phase stays 'running' forever and every later execute call returns 409.",
+      "impact": "The scenario run is permanently blocked at that phase; only direct database edits recover it.",
+      "remediation": "On startup mark stale 'running' phases failed/interrupted (or add a heartbeat/timeout), and expose an authorised reset endpoint.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/services/purple_team_service.py",
+          "line_start": 516,
+          "line_end": 517,
+          "note": "'already in progress' guard",
+          "reviewed_sha256": "039ddc10cf9a8381510aa720698478fc11aafd740961795cbe3ef168087354ad"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/services/purple_team_service.py",
+          "line_start": 436,
+          "line_end": 449,
+          "note": "update_phase writes only status",
+          "reviewed_sha256": "039ddc10cf9a8381510aa720698478fc11aafd740961795cbe3ef168087354ad"
+        },
+        {
+          "type": "code_location",
+          "path": "siorf/api/routers/purple_team.py",
+          "line_start": 494,
+          "line_end": 507,
+          "note": "asyncio.create_task, no persistence of the task",
+          "reviewed_sha256": "8a87037b2524af3e919054ae556f217d67f7df4dc0ab1620715ae056f86ff303"
+        }
+      ]
+    },
+    {
+      "id": "MR-PT-002",
+      "title": "Purple Team phases can be marked 'completed' manually with no execution evidence",
+      "severity": "low",
+      "component": "purple-team",
+      "description": "PATCH .../phases/{phase_id} accepts status=completed regardless of whether the phase was executed or has any recorded result.",
+      "impact": "A run can display completed phases that never ran, which undermines it as evidence of control validation.",
+      "remediation": "Require a recorded execution result (or an explicit 'manual attestation' flag with actor and justification) before accepting completed.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/api/services/purple_team_service.py",
+          "line_start": 446,
+          "line_end": 449,
+          "note": "status set without evidence check",
+          "reviewed_sha256": "039ddc10cf9a8381510aa720698478fc11aafd740961795cbe3ef168087354ad"
+        }
+      ]
+    },
+    {
+      "id": "MR-PT-003",
+      "title": "Purple Team scope check is partly circular",
+      "severity": "info",
+      "component": "purple-team",
+      "description": "authorize_target adds the matched authorized_targets row's own target to the scope validator and then validates the same target against it, with strict_scope disabled. The scope engine therefore adds its blocklist/out-of-scope rules but cannot independently contradict the allow-list.",
+      "impact": "Defense-in-depth is weaker than the code comments suggest; the allow-list (authorized_targets) is the effective control.",
+      "remediation": "Feed the scope engine an independent scope definition (engagement scope) instead of the allow-list row, or document the allow-list as the single authority.",
+      "evidence": [
+        {
+          "type": "code_location",
+          "path": "siorf/purple_team/phase_executors.py",
+          "line_start": 90,
+          "line_end": 95,
+          "note": "add_domain then validate same target",
+          "reviewed_sha256": "8e9061e1d2b8a80d792ba2f699c8c49a8d64fc23446d7d00b4bd0e36c4bb22de"
+        }
+      ]
+    }
+  ],
+  "assessments": {
+    "attack_graph": {
+      "title": "Attack Graph Gap Assessment",
+      "summary": "The Attack Graph is a small finding-correlation view, not an identity/asset/permission graph. Nodes are scan findings; the only edge type is 'shared_endpoint' (exact string equality of the endpoint field); 'chains' are keyword co-occurrence rules evaluated over one concatenated text corpus and are not linked to any node or edge. It is computed per request, never persisted, and has no path-finding or risk scoring. It is NOT BloodHound-equivalent and no dataset-level test demonstrates otherwise. No SIMULATED relationships were found.",
+      "features": [
+        {
+          "name": "Graph data source",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Findings from network_discovery_scans and scanner_module_runs (network-device-posture, credentialed-infrastructure, active-directory-ldap), most recent completed run per module, correlated by exact target string.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/services/cross_module_attack_graph_service.py",
+              "line_start": 81,
+              "line_end": 131,
+              "reviewed_sha256": "cbd4bb145d74e55255a72f1e2e76c1d66fdab3cb4b443383109528f8ac3a09f9"
+            }
+          ]
+        },
+        {
+          "name": "Node types",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Single node type: finding. No host, identity, group, credential or permission nodes.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/attack_graph/graph_builder.py",
+              "line_start": 44,
+              "line_end": 53,
+              "reviewed_sha256": "ecf2d6509bed95e32f387c563c81c67e5b8b3f15354ce76c4739fff10dba1696"
+            }
+          ]
+        },
+        {
+          "name": "Edge types and relationship generation",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "relationship_class": "INFERRED_RELATIONSHIP",
+          "notes": "Only 'shared_endpoint', generated by an O(n^2) loop comparing endpoint strings. Equal strings do not prove reachability or an exploitable relationship, hence INFERRED.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/attack_graph/graph_builder.py",
+              "line_start": 54,
+              "line_end": 62,
+              "reviewed_sha256": "ecf2d6509bed95e32f387c563c81c67e5b8b3f15354ce76c4739fff10dba1696"
+            }
+          ]
+        },
+        {
+          "name": "Single-domain chains",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "relationship_class": "UNVERIFIED_RELATIONSHIP",
+          "notes": "3 rules (rce_candidate, data_exfil, account_takeover) match when all keywords appear anywhere in the combined text of all findings. Demonstrated: four findings on four unrelated hosts, with zero edges, still match rce_candidate; the match references no nodes.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/attack_graph/graph_builder.py",
+              "line_start": 64,
+              "line_end": 77,
+              "reviewed_sha256": "ecf2d6509bed95e32f387c563c81c67e5b8b3f15354ce76c4739fff10dba1696"
+            }
+          ]
+        },
+        {
+          "name": "Cross-domain chains",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "relationship_class": "INFERRED_RELATIONSHIP",
+          "notes": "8 rules require findings from specific source types plus loose keywords (e.g. 'open', 'default', 'affected'); correlation relies on the caller using an identical target label across scans.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/attack_graph/graph_builder.py",
+              "line_start": 79,
+              "line_end": 92,
+              "reviewed_sha256": "ecf2d6509bed95e32f387c563c81c67e5b8b3f15354ce76c4739fff10dba1696"
+            }
+          ]
+        },
+        {
+          "name": "Identity mapping",
+          "status": "MISSING",
+          "notes": "No users, groups, sessions or credential objects are modelled."
+        },
+        {
+          "name": "Asset mapping",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Asset = endpoint string on a finding; no asset inventory, ownership, criticality or network topology.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/services/cross_module_attack_graph_service.py",
+              "line_start": 38,
+              "line_end": 58,
+              "reviewed_sha256": "cbd4bb145d74e55255a72f1e2e76c1d66fdab3cb4b443383109528f8ac3a09f9"
+            }
+          ]
+        },
+        {
+          "name": "Permission mapping",
+          "status": "MISSING",
+          "notes": "No ACL/role/privilege edges."
+        },
+        {
+          "name": "Attack path algorithms",
+          "status": "MISSING",
+          "notes": "No traversal, shortest-path, or reachability computation; 'suggested_chains' are rule matches, not paths."
+        },
+        {
+          "name": "Risk calculation",
+          "status": "MISSING",
+          "notes": "Node severity is passed through from findings; chain severity is a static value in chain_rules.json."
+        },
+        {
+          "name": "Evidence handling",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "The finding's evidence/description text is used for keyword matching but is not attached to nodes, edges or chains in the output."
+        },
+        {
+          "name": "Graph persistence",
+          "status": "MISSING",
+          "notes": "Computed on each GET; nothing stored, no history or diffing.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/routers/attack_graph.py",
+              "line_start": 21,
+              "line_end": 37,
+              "reviewed_sha256": "0ac85d60a6686d0342eab05faf75ef4bc5de857462eb3aa5e99d77a196724a15"
+            }
+          ]
+        },
+        {
+          "name": "API integration",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "GET /api/v1/attack-graph/cross-module?target=... gated by attack_graph:read (viewer, auditor, operator, admin)."
+        },
+        {
+          "name": "UI integration",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Lists nodes/chains for a typed target; no interactive graph view."
+        },
+        {
+          "name": "BloodHound-equivalent capability",
+          "status": "MISSING",
+          "notes": "Not demonstrated and not claimed."
+        }
+      ],
+      "measurements": [
+        {
+          "what": "build_attack_graph wall time, 4000 findings (edge loop O(n^2))",
+          "value": "882 ms (250: 4.5 ms, 1000: 53 ms, 2000: 223 ms)",
+          "environment": "Windows 11, CPython 3.12, single run, synthetic findings with repeating endpoints; measured 2026-11-19"
+        }
+      ],
+      "gaps": [
+        {
+          "id": "AG-1",
+          "title": "Tie chains to nodes and edges",
+          "priority": "high",
+          "recommendation": "Return the node ids that satisfied each rule and require them to share an asset or edge, instead of matching against one global corpus."
+        },
+        {
+          "id": "AG-2",
+          "title": "Model assets, identities and permissions",
+          "priority": "high",
+          "recommendation": "Introduce typed nodes (host, account, group, credential) and edges (HasSession, MemberOf, CanReach, ...) with an explicit evidence reference and a verified/inferred flag per edge."
+        },
+        {
+          "id": "AG-3",
+          "title": "Real path computation and scoring",
+          "priority": "medium",
+          "recommendation": "Add reachability/shortest-path queries and an explainable risk score."
+        },
+        {
+          "id": "AG-4",
+          "title": "Persist graphs",
+          "priority": "medium",
+          "recommendation": "Store snapshots so graphs can be diffed over time and audited."
+        },
+        {
+          "id": "AG-5",
+          "title": "Index edge creation",
+          "priority": "low",
+          "recommendation": "Group findings by endpoint (dict) instead of the O(n^2) loop; cap clique size."
+        },
+        {
+          "id": "AG-6",
+          "title": "Benchmark against a known dataset",
+          "priority": "medium",
+          "recommendation": "Before any BloodHound comparison, run on a published AD dataset and record precision/recall."
+        }
+      ]
+    },
+    "purple_team": {
+      "title": "Purple Team Capability Gap Assessment",
+      "summary": "Purple Team is a real, database-backed scenario runner that wraps existing scan/exploit engines behind sound safety gates. It is not a UI mock-up. It does not validate detections, has no cleanup, reporting or agents, automates only a third of the shipped phases, and runs in-process without restart recovery.",
+      "features": [
+        {
+          "name": "Scenario management",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Built-in scenarios seeded to the database; custom scenarios creatable; 4 scenarios / 12 phases shipped.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/services/purple_team_service.py",
+              "line_start": 182,
+              "line_end": 234,
+              "reviewed_sha256": "039ddc10cf9a8381510aa720698478fc11aafd740961795cbe3ef168087354ad"
+            }
+          ]
+        },
+        {
+          "name": "ATT&CK mapping",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Static technique and tactic ids on phases (12 distinct technique ids across the library). No ATT&CK dataset validation, coverage matrix or heat-map.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/purple_team/scenarios/library.json",
+              "line_start": 1,
+              "line_end": 1,
+              "reviewed_sha256": "092d214847e40b3e727acd7ed5166fff71e0dd283d43e059eec636a652f2a2d4"
+            }
+          ]
+        },
+        {
+          "name": "Execution orchestration",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Automated kinds: recon, exposed_service/initial_access, exploit_poc; binary_exploit_dev uses a dedicated endpoint. Library phases: 8 manual, 2 recon, 2 exploit_poc (4/12 automated). In-process asyncio task, 300 s timeout, no restart recovery (MR-PT-001).",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/purple_team/phase_executors.py",
+              "line_start": 207,
+              "line_end": 213,
+              "reviewed_sha256": "8e9061e1d2b8a80d792ba2f699c8c49a8d64fc23446d7d00b4bd0e36c4bb22de"
+            },
+            {
+              "type": "code_location",
+              "path": "siorf/api/routers/purple_team.py",
+              "line_start": 494,
+              "line_end": 507,
+              "reviewed_sha256": "8a87037b2524af3e919054ae556f217d67f7df4dc0ab1620715ae056f86ff303"
+            }
+          ]
+        },
+        {
+          "name": "Agent dependencies",
+          "status": "MISSING",
+          "notes": "No agents; engines execute inside the API process."
+        },
+        {
+          "name": "Test execution",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Delegates to ReconEngine, SecurityMisconfigEngine and PoCRunner (existing engines). Not executed during this audit (no uncontrolled attack simulation).",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/purple_team/phase_executors.py",
+              "line_start": 100,
+              "line_end": 189,
+              "reviewed_sha256": "8e9061e1d2b8a80d792ba2f699c8c49a8d64fc23446d7d00b4bd0e36c4bb22de"
+            }
+          ]
+        },
+        {
+          "name": "Evidence collection",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Per-phase engine output and summary are recorded on the run; no artifact hashing or chain of custody. Not traced end-to-end.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/services/purple_team_service.py",
+              "line_start": 535,
+              "line_end": 613,
+              "reviewed_sha256": "039ddc10cf9a8381510aa720698478fc11aafd740961795cbe3ef168087354ad"
+            }
+          ]
+        },
+        {
+          "name": "Detection validation",
+          "status": "MISSING",
+          "notes": "Nothing queries a SIEM/EDR or asserts that an expected detection fired; this is the defining purple-team capability."
+        },
+        {
+          "name": "Results storage",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Run state is a JSON blob (phases_state_json) in purple_team_runs; not normalised or queryable per phase.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/services/purple_team_service.py",
+              "line_start": 526,
+              "line_end": 529,
+              "reviewed_sha256": "039ddc10cf9a8381510aa720698478fc11aafd740961795cbe3ef168087354ad"
+            }
+          ]
+        },
+        {
+          "name": "Reporting",
+          "status": "MISSING",
+          "notes": "No report or export path in the purple_team package, service or router."
+        },
+        {
+          "name": "Cleanup",
+          "status": "MISSING",
+          "notes": "No cleanup/rollback of artefacts created by exploit phases."
+        },
+        {
+          "name": "Authorization and scope enforcement",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Controls present: kill switch (default off), authorized_targets allow-list, scope engine, PoC preview+confirm token, 300 s timeout, RBAC. Uses generic scans:* permissions (operator holds scans:create) rather than purple-team-specific ones; scope check partly circular (MR-PT-003).",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/purple_team/phase_executors.py",
+              "line_start": 54,
+              "line_end": 97,
+              "reviewed_sha256": "8e9061e1d2b8a80d792ba2f699c8c49a8d64fc23446d7d00b4bd0e36c4bb22de"
+            },
+            {
+              "type": "code_location",
+              "path": "siorf/api/routers/purple_team.py",
+              "line_start": 437,
+              "line_end": 443,
+              "reviewed_sha256": "8a87037b2524af3e919054ae556f217d67f7df4dc0ab1620715ae056f86ff303"
+            }
+          ]
+        }
+      ],
+      "measurements": [
+        {
+          "what": "Shipped library size",
+          "value": "4 scenarios, 12 phases, 12 distinct ATT&CK technique ids; execution_kind: 8 manual, 2 recon, 2 exploit_poc",
+          "environment": "siorf/purple_team/scenarios/library.json as of 2026-11-19"
+        }
+      ],
+      "gaps": [
+        {
+          "id": "PT-1",
+          "title": "Detection validation",
+          "priority": "high",
+          "recommendation": "Per phase, store expected detections and query the customer SIEM/EDR to record detected / missed / late."
+        },
+        {
+          "id": "PT-2",
+          "title": "Restart-safe execution",
+          "priority": "high",
+          "recommendation": "Persist job state, recover or fail stale 'running' phases at startup, add reset endpoint (MR-PT-001)."
+        },
+        {
+          "id": "PT-3",
+          "title": "Cleanup and reporting",
+          "priority": "medium",
+          "recommendation": "Add per-phase cleanup steps with verification and a run report export."
+        },
+        {
+          "id": "PT-4",
+          "title": "Dedicated permissions",
+          "priority": "medium",
+          "recommendation": "Introduce purple_team:execute (admin-granted) instead of reusing scans:create."
+        },
+        {
+          "id": "PT-5",
+          "title": "Automate more phases",
+          "priority": "low",
+          "recommendation": "8 of 12 shipped phases are manual; add executors or document them as manual by design."
+        }
+      ]
+    },
+    "auth_controls": {
+      "title": "Authentication & Authorization: verified controls and coverage",
+      "summary": "Controls confirmed by reading the code are listed below. Areas NOT covered by this review: file-upload handling, tenant isolation beyond workspace membership checks, dependency vulnerabilities (no SCA run), and dynamic testing of any control.",
+      "features": [
+        {
+          "name": "Password hashing",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Argon2 (time_cost=3, 64 MiB, parallelism=4, 16-byte salt); dummy hash on unknown user to reduce timing leaks.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/auth/password.py",
+              "line_start": 34,
+              "line_end": 40,
+              "reviewed_sha256": "13388c759afc0d7e6fbd85f6de7a3fe96ddcb99193a60745f02cffdc59acb2eb"
+            }
+          ]
+        },
+        {
+          "name": "Token lifetimes",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Access 15 min, refresh 7 days (env-configurable); cookies httponly + SameSite=lax; Secure only in production (see MR-AUTH-003). Logout deletes the user's refresh tokens.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/routers/auth.py",
+              "line_start": 316,
+              "line_end": 340,
+              "reviewed_sha256": "ebce10f23a10ce91b6f26b7757d3c3d64cc068d9acac6530c08af80c93bbe92e"
+            }
+          ]
+        },
+        {
+          "name": "RBAC enforcement",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Server-side require_permission() on routes; permissions derived from role on each request, not trusted from the token. The platform-audit routes were exercised by HTTP-level tests (401/403 matrix).",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/auth/dependencies.py",
+              "line_start": 122,
+              "line_end": 145,
+              "reviewed_sha256": "2ed6a7030aab6a5c7fcf9eef09970956019cd738a30cc8a5e907d248155aaa7d"
+            }
+          ]
+        },
+        {
+          "name": "Security headers",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "CSP, X-Frame-Options DENY, nosniff, Referrer-Policy; HSTS conditional.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/middleware/security.py",
+              "line_start": 43,
+              "line_end": 59,
+              "reviewed_sha256": "c0b1aa38f8dec5c57c09925cefd0c0e390bc36e56f733cecf09460d83c9fd785"
+            }
+          ]
+        },
+        {
+          "name": "CORS",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Explicit origin list with credentials; production start-up validation requires CORS_ORIGINS.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/api/server.py",
+              "line_start": 442,
+              "line_end": 448,
+              "reviewed_sha256": "465d3795e655e106e10338e94fdc3e93a3041823d0d43779a84e4167b448d0bb"
+            }
+          ]
+        },
+        {
+          "name": "Command execution",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "No shell=True / os.system / create_subprocess_shell in executable code under siorf/ (only in rule text); PoC runner documents argv-only subprocesses."
+        },
+        {
+          "name": "YAML parsing",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "CloudFormation parser uses a SafeLoader subclass.",
+          "evidence": [
+            {
+              "type": "code_location",
+              "path": "siorf/cspm/cloudformation_parser.py",
+              "line_start": 36,
+              "line_end": 36,
+              "reviewed_sha256": "ed4c24dca25165f5011a282bebf4dc3d90e8601aacbc1faca5c41c1a4a21aea0"
+            }
+          ]
+        },
+        {
+          "name": "Secret hygiene in git",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "notes": "Only .env.example is tracked; .env and .env.* are gitignored (checked by file name; .env contents were not opened)."
+        },
+        {
+          "name": "MFA",
+          "status": "MISSING",
+          "notes": "See MR-AUTH-004."
+        },
+        {
+          "name": "CSRF protection",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Cookie auth is accepted; protection relies on SameSite=lax only (no CSRF token or Origin check)."
+        },
+        {
+          "name": "SSRF protection",
+          "status": "PARTIALLY_IMPLEMENTED",
+          "notes": "Present for SSDLC notifications only; absent for integration connectors (MR-SSRF-001)."
+        }
+      ],
+      "measurements": [],
+      "gaps": []
+    }
+  }
+}

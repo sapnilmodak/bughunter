@@ -1,0 +1,589 @@
+/* ─────────────────────────────────────────────────────────────
+   Console kit — command-center primitives (header, panels, tiles,
+   charts). Theme-token driven so every surface tracks light/dark.
+   Used by components/console/*.
+   ───────────────────────────────────────────────────────────── */
+
+/* ---- Page header ---- */
+.console-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.console-header-main {
+  min-width: 0;
+}
+.console-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.console-crumb-sep {
+  margin-left: 6px;
+  color: var(--border-strong);
+}
+.console-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.console-title-rail {
+  width: 4px;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), rgb(var(--c-accent) / 0.25));
+  flex-shrink: 0;
+}
+.console-title-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.console-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text);
+  -webkit-text-fill-color: currentColor;
+  margin: 0;
+}
+.console-subtitle {
+  margin: 8px 0 0 16px;
+  font-size: 13.5px;
+  color: var(--muted);
+  max-width: 70ch;
+}
+.console-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0 16px;
+}
+.console-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- Pills ---- */
+.console-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.console-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.console-pill.live {
+  color: var(--green);
+  border-color: rgb(var(--c-green) / 0.4);
+  background: var(--green-soft);
+}
+.console-pill.live .dot {
+  animation: console-pulse 1.6s ease-in-out infinite;
+}
+.console-pill.accent {
+  color: var(--accent);
+  border-color: var(--accent-ring);
+  background: var(--accent-soft);
+}
+.console-pill.warn {
+  color: var(--amber);
+  border-color: rgb(var(--c-amber) / 0.4);
+  background: var(--amber-soft);
+}
+@keyframes console-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ---- Stat tile ---- */
+.console-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 14px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  text-align: left;
+  width: 100%;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.console-tile-btn {
+  cursor: pointer;
+}
+.console-tile-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+.console-tile-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tile-accent, var(--accent));
+  opacity: 0.85;
+}
+.console-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.console-tile-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.console-tile-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+}
+.console-tile-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.console-tile-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+}
+.console-tile-delta {
+  font-size: 12px;
+  font-weight: 600;
+}
+.console-tile-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---- Panel ---- */
+.console-panel {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.console-panel::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--panel-accent, transparent);
+  opacity: 0.55;
+}
+.console-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px 0;
+}
+.console-panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.console-panel-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.console-panel-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0;
+}
+.console-panel-subtitle {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.console-panel-aside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.console-panel-body {
+  padding: 16px 18px 18px;
+}
+
+/* ---- Bar meter ---- */
+.console-barmeter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.console-barmeter-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.console-barmeter-label {
+  font-size: 13px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.console-barmeter-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.console-barmeter-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.console-barmeter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.console-empty-line {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 0;
+}
+
+/* ---- Donut ---- */
+.console-donut {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.console-donut-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 180px;
+  flex: 1;
+}
+.console-donut-legend-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.console-donut-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.console-donut-legend-label {
+  color: var(--text-2);
+  text-transform: capitalize;
+}
+.console-donut-legend-value {
+  color: var(--text);
+  font-weight: 600;
+}
+.console-donut-legend-pct {
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ---- Segmented control ---- */
+.console-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+.console-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+.console-seg-sm .console-seg-btn {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+.console-seg-btn:hover {
+  color: var(--text-2);
+}
+.console-seg-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* ---- Ambient command-center backdrop ----
+   Subtle layered glows behind the scroll area so pages don't read as a flat
+   slab. Channels flip with the theme, so it stays gentle in light mode. */
+.content {
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgb(var(--c-accent) / 0.06), transparent 60%),
+    radial-gradient(900px 460px at 100% -5%, rgb(var(--c-blue) / 0.05), transparent 55%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* ---- Pipeline flow ---- */
+.console-pipeline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.console-pipe-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  flex: 1 1 110px;
+  min-width: 96px;
+}
+.console-pipe-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 2px solid var(--pipe, var(--border-strong));
+  background: color-mix(in srgb, var(--pipe, var(--border-strong)) 12%, var(--surface));
+  color: var(--pipe, var(--text));
+  position: relative;
+}
+.console-pipe-ring.is-running::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid var(--pipe);
+  opacity: 0.4;
+  animation: console-pulse 1.5s ease-in-out infinite;
+}
+.console-pipe-icon {
+  width: 22px;
+  height: 22px;
+}
+.console-pipe-value {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1;
+}
+.console-pipe-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.console-pipe-status {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pipe, var(--muted));
+  font-weight: 600;
+}
+.console-pipe-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 24px;
+  flex: 0 0 auto;
+}
+.console-pipe-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+@media (max-width: 720px) {
+  .console-pipe-link {
+    display: none;
+  }
+}
+
+/* ---- Shared grids ---- */
+.console-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+.console-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+
+/* =====================================================================================================
+   Command-center look (glass panels with a lit edge, glowing tiles) and the cc-* visual components.
+   Appended last so it layers over the base kit above; everything is token-driven (dark + light).
+   ===================================================================================================== */
+.console-panel {
+  background: linear-gradient(180deg, rgb(var(--c-surface-2) / 0.72), rgb(var(--c-surface) / 0.86));
+  border-color: rgb(var(--c-accent) / 0.14);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.console-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(600px 160px at 50% -40px, rgb(var(--c-accent) / 0.08), transparent 70%);
+}
+.console-panel-title { letter-spacing: 0.01em; }
+.console-tile {
+  background: linear-gradient(180deg, rgb(var(--c-surface-2) / 0.8), rgb(var(--c-surface) / 0.9));
+  border-color: rgb(var(--c-accent) / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.console-tile-btn:hover { border-color: rgb(var(--c-accent) / 0.45); box-shadow: 0 0 0 1px rgb(var(--c-accent) / 0.18), 0 10px 30px rgb(0 0 0 / 0.35); transform: translateY(-1px); }
+.console-tile-value { text-shadow: 0 0 24px color-mix(in srgb, var(--tile-accent, var(--accent)) 45%, transparent); }
+.console-title-rail { box-shadow: 0 0 14px rgb(var(--c-accent) / 0.55); }
+
+/* flow ribbons: dashes travel from source to hub to outcome */
+@keyframes cc-flow-move { to { stroke-dashoffset: -36; } }
+.cc-flow { animation: cc-flow-move 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cc-flow { animation: none; } }
+.cc-node { outline: none; }
+.cc-node-click { cursor: pointer; }
+.cc-node-click:hover circle, .cc-node-click:focus-visible circle { filter: drop-shadow(0 0 6px var(--accent)); }
+.cc-node-click:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+
+/* arc selector */
+.cc-arc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cc-arc-item { display: flex; align-items: center; justify-content: flex-end; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 12px; background: transparent; border: 1px solid transparent; color: var(--text-2); cursor: pointer; text-align: right; transition: background 0.15s, border-color 0.15s; }
+.cc-arc-item:hover { background: rgb(var(--c-accent) / 0.06); }
+.cc-arc-item-on { background: linear-gradient(90deg, transparent, rgb(var(--c-accent) / 0.16)); border-color: rgb(var(--c-accent) / 0.4); color: var(--text); box-shadow: 0 0 22px rgb(var(--c-accent) / 0.12); }
+.cc-arc-text { display: flex; flex-direction: column; line-height: 1.15; }
+.cc-arc-label { font-size: 12.5px; color: var(--text-2); }
+.cc-arc-value { font-size: 20px; font-weight: 700; color: var(--text); }
+.cc-arc-dot { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--accent); }
+.cc-arc-item-on .cc-arc-dot { border-color: var(--accent); box-shadow: 0 0 12px rgb(var(--c-accent) / 0.5); }
+
+/* section rail */
+.cc-rail { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
+.cc-rail-tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text-2); border: 1px solid var(--border); background: rgb(var(--c-surface) / 0.7); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.cc-rail-tab:hover { color: var(--text); border-color: rgb(var(--c-accent) / 0.4); }
+.cc-rail-tab-on { color: var(--accent-strong); border-color: rgb(var(--c-accent) / 0.65); background: rgb(var(--c-accent) / 0.1); box-shadow: 0 0 18px rgb(var(--c-accent) / 0.2), inset 0 0 0 1px rgb(var(--c-accent) / 0.12); }
+.cc-rail-badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgb(var(--c-accent) / 0.16); color: var(--accent-strong); }
+
+/* hero layout: left selector + wheel + right callouts */
+.cc-hero { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 8px; align-items: center; }
+@media (max-width: 860px) { .cc-hero { grid-template-columns: 1fr; } }
+.cc-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.cc-eyebrow { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.cc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cc-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgb(var(--c-surface) / 0.6); font-size: 13px; }
+.cc-list li b { font-weight: 700; color: var(--text); }
+
+
+/* ---- App-wide primitives (GlassCard, page titles, tables) restyled so un-migrated pages match the command center ---- */
+html .glass {
+  background: linear-gradient(180deg, rgb(var(--c-surface-2) / 0.7), rgb(var(--c-surface) / 0.88));
+  border-color: rgb(var(--c-accent) / 0.13);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgb(255 255 255 / 0.035);
+  backdrop-filter: blur(8px);
+}
+html .glass-hover:hover {
+  border-color: rgb(var(--c-accent) / 0.45);
+  background: linear-gradient(180deg, rgb(var(--c-surface-2) / 0.9), rgb(var(--c-surface) / 0.95));
+  box-shadow: 0 0 0 1px rgb(var(--c-accent) / 0.16), 0 14px 36px rgb(0 0 0 / 0.38);
+}
+.content-inner h1.font-heading {
+  position: relative;
+  padding-left: 16px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.content-inner h1.font-heading::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), rgb(var(--c-accent) / 0.25));
+  box-shadow: 0 0 14px rgb(var(--c-accent) / 0.55);
+}
+.content-inner table thead th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.content-inner table tbody tr { transition: background 0.12s; }
+.content-inner table tbody tr:hover { background: rgb(var(--c-accent) / 0.05); }
+.content-inner a:not([class]) { color: var(--accent); }
+.console-empty-line { color: var(--muted); }
+.cc-arc-pip { width: 10px; height: 10px; border-radius: 999px; box-shadow: 0 0 10px currentColor; }
+.console-panel-title-wrap { flex-wrap: nowrap; }
+.console-panel-title-wrap .console-panel-subtitle { flex-basis: auto; }
